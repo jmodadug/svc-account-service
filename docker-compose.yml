@@ -1,0 +1,15 @@
+# Local PostgreSQL for this service:  docker compose up -d
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: accounts
+      POSTGRES_USER: accounts
+      POSTGRES_PASSWORD: accounts
+    ports:
+      - "5433:5432"   # 5433 so it doesn't clash with a Postgres already on your Mac
+    volumes:
+      - accounts-data:/var/lib/postgresql/data
+
+volumes:
+  accounts-data:

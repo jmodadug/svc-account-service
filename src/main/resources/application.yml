@@ -44,7 +44,7 @@ spring:
     activate:
       on-profile: local
   datasource:
-    url: jdbc:postgresql://localhost:5433/accounts   # docker-compose.yml
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/accounts}   # docker-compose.yml by default
 app:
   otp:
     expose-code: true

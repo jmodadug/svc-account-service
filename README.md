@@ -1,2 +1,75 @@
 # svc-account-service
-Accounts: riders, drivers, admins and driver onboarding
+
+Accounts: riders, drivers, admins and driver onboarding.
+
+Java 21 · Spring Boot 4 · PostgreSQL · Flyway · JWT
+
+## What it does today
+
+| Endpoint | Auth | What it does |
+|---|---|---|
+| `POST /api/v1/auth/otp/send` | open | Text a 6-digit login code to a US phone number |
+| `POST /api/v1/auth/otp/verify` | open | Check the code → access + refresh tokens. Creates the account on first login (`newUser: true`) |
+| `POST /api/v1/auth/refresh` | open | Swap a refresh token for new tokens (each refresh token works once) |
+| `POST /api/v1/auth/logout` | open | Revoke a refresh token |
+| `GET /api/v1/me` | token | The signed-in user, with driver info if they drive |
+| `PATCH /api/v1/me` | token | Set name (finishes sign-up) and/or email |
+| `GET/POST /api/v1/me/saved-places`, `DELETE …/{id}` | token | Home, Work and other shortcuts (max 10) |
+| `POST /api/v1/me/driver` | token | Apply to drive (`{"plan":"PRO"}` or COMMISSION) |
+| `PUT /api/v1/me/driver/plan` | token | Switch plan |
+| `GET/POST /api/v1/me/vehicles` | token | A driver's cars |
+| `GET /actuator/health` | open | Health check |
+
+Errors are problem JSON: `{"status":400,"detail":"That code isn't right. 4 tries left."}`
+
+### Login rules
+
+- Codes: 6 digits, valid 5 minutes, 5 wrong tries, one new code per 30 seconds, max 5 per hour per phone. Only a hash is stored.
+- Access token: JWT (HS256), 15 minutes, `sub` = user id, `role` = RIDER / DRIVER / ADMIN. Other services check it with the same `JWT_SECRET`.
+- Refresh token: random, 30 days, stored as a hash, replaced on every use. If an old one is reused, all of that user's sessions end.
+- **No SMS is sent yet** (`LoggingSmsSender`). With the `local` profile the code is returned as `devCode` in the response.
+
+## Run it locally
+
+You need JDK 21, Maven 3.9+ and Docker.
+
+```bash
+docker compose up -d                                   # PostgreSQL on localhost:5433
+mvn spring-boot:run -Dspring-boot.run.profiles=local   # API on http://localhost:8081
+```
+
+Try it:
+
+```bash
+curl -s -X POST localhost:8081/api/v1/auth/otp/send -H 'Content-Type: application/json' \
+  -d '{"phone":"479-555-0100"}'
+# → {"phone":"+14795550100","expiresInSeconds":300,"resendInSeconds":30,"devCode":"123456"}
+
+curl -s -X POST localhost:8081/api/v1/auth/otp/verify -H 'Content-Type: application/json' \
+  -d '{"phone":"479-555-0100","code":"123456"}'
+```
+
+Tests run against a real database: `docker compose up -d`, then
+`DB_URL=jdbc:postgresql://localhost:5433/accounts mvn verify`. CI does the same with a Postgres service container.
+
+## Configuration
+
+| Variable | Default | Notes |
+|---|---|---|
+| `DB_URL`, `DB_USER`, `DB_PASSWORD` | localhost:5432/accounts | |
+| `JWT_SECRET` | dev-only value | **Set in every real environment**, 32+ characters, same value in all services |
+| `OTP_PEPPER` | dev-only value | Secret mixed into code hashes |
+| `OTP_EXPOSE_CODE` | false | Dev only: return the code in the response |
+| `PORT` | 8081 | |
+
+## Database
+
+Flyway migrations live in `src/main/resources/db/migration`. Never edit one that has run anywhere;
+add the next `V2__...sql` instead. Hibernate only validates the schema (`ddl-auto: validate`).
+
+## Next
+
+- Driver documents upload + admin approval (tables already exist)
+- Background checks (Checkr)
+- Real SMS (Twilio Verify)
+- Admin endpoints (search, suspend)

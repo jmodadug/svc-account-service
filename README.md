@@ -52,6 +52,28 @@ curl -s -X POST localhost:8081/api/v1/auth/otp/verify -H 'Content-Type: applicat
 Tests run against a real database: `docker compose up -d`, then
 `DB_URL=jdbc:postgresql://localhost:5433/accounts mvn verify`. CI does the same with a Postgres service container.
 
+## Code layout
+
+```
+com.rideapp.account
+├── config        Spring config: security, JWT, OTP settings, Clock
+├── constants     API paths and business limits
+├── controller    REST endpoints (thin: validate, call a service, return a response)
+├── service       Business logic and transactions
+├── repository    Spring Data JPA repositories (the data access layer)
+├── entity        JPA entities, one per table
+├── enums         RIDER/DRIVER/ADMIN, plans, statuses, vehicle types
+├── request       Request bodies (validated with jakarta.validation)
+├── response      Response bodies returned to the apps
+├── dto           Internal data passed between services (e.g. TokenPair)
+├── mapper        Entity → response conversion
+├── exception     ApiException + global error handler (problem JSON)
+├── integration   Outside providers (sms: SmsSender, Twilio later)
+└── util          Small helpers: phone numbers, hashing
+```
+
+Rule of thumb: controllers never touch repositories or entities directly; services never return entities.
+
 ## Configuration
 
 | Variable | Default | Notes |

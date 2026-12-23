@@ -1,6 +1,8 @@
 package com.rideapp.account.config;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
+import com.rideapp.account.constants.ApiPaths;
+import com.rideapp.account.constants.AppConstants;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -33,9 +35,9 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/**").permitAll()
-                        .requestMatchers("/actuator/health/**", "/actuator/info").permitAll()
-                        .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, ApiPaths.AUTH_ALL).permitAll()
+                        .requestMatchers(ApiPaths.HEALTH_ALL, ApiPaths.INFO).permitAll()
+                        .requestMatchers(ApiPaths.ADMIN_ALL).hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(rs -> rs.jwt(jwt -> jwt.jwtAuthenticationConverter(roleConverter())));
         return http.build();
@@ -44,8 +46,8 @@ public class SecurityConfig {
     /** Turns the "role" claim (RIDER, DRIVER, ADMIN) into ROLE_RIDER etc. */
     private JwtAuthenticationConverter roleConverter() {
         JwtGrantedAuthoritiesConverter authorities = new JwtGrantedAuthoritiesConverter();
-        authorities.setAuthoritiesClaimName("role");
-        authorities.setAuthorityPrefix("ROLE_");
+        authorities.setAuthoritiesClaimName(AppConstants.JWT_ROLE_CLAIM);
+        authorities.setAuthorityPrefix(AppConstants.ROLE_PREFIX);
         JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
         converter.setJwtGrantedAuthoritiesConverter(authorities);
         return converter;

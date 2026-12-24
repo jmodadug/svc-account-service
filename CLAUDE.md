@@ -4,9 +4,9 @@ Guidance for Claude Code (and new developers) working in this repo.
 
 ## What this is
 `svc-account-service`: accounts for the ride-hailing platform (riders, drivers, admins, driver onboarding).
-Phone OTP login, JWT access tokens + rotating refresh tokens. REST under `/v1`.
+Phone OTP login. REST under `/v1`.
 
-Security comes from the shared library **lib-auth** (`com.rideapp:lib-auth`, repo jmodadug/lib-auth): `@EnableRideAppSecurity`, `@CurrentUserId`, `Roles`.
+**Auth is switched off for now.** Login returns the user; profile endpoints take the user id from the `X-User-Id` header. No JWTs, no Spring Security. It comes back later via the shared library lib-auth (repo jmodadug/lib-auth).
 
 Java 21 · Spring Boot 4.1 · Gradle (wrapper) · PostgreSQL 17 · Flyway · Lombok · springdoc (Swagger)
 
@@ -18,8 +18,6 @@ Java 21 · Spring Boot 4.1 · Gradle (wrapper) · PostgreSQL 17 · Flyway · Lom
 | `account-service` | The Spring Boot app: config, constants, controller, service, repository, entity, mapper, exception, integration, util. |
 
 ## Commands
-Downloading lib-auth needs `gpr.user` / `gpr.key` (token with read:packages) in `~/.gradle/gradle.properties`.
-
 ```bash
 # needs PostgreSQL running (default localhost:5432/accounts; override with DB_URL, DB_USER, DB_PASSWORD)
 ./gradlew bootRun --args='--spring.profiles.active=local'   # API on :8081, Swagger at /swagger-ui.html
@@ -35,8 +33,7 @@ cicd/scripts/run-unit-tests.sh                              # all tests (needs t
 - Paths live in `constants/ApiPaths`; business limits in `constants/AppConstants`; durations and secrets in `application.yml` (env vars).
 - Schema changes: add a new `V<n>__description.sql`. Never edit a migration that has already run.
 - Errors: throw `ApiException`; `GlobalExceptionHandler` turns it into problem JSON.
-- Every endpoint gets `@Operation(summary = ...)` and `@PreAuthorize(Roles....)`; take the user id with `@CurrentUserId UUID userId`, never from the request.
-- New open paths go in `rideapp.auth.public-paths` in application.yml.
+- Every endpoint gets `@Operation(summary = ...)`. Until auth is back, take the user id with `@RequestHeader(ApiPaths.USER_ID_HEADER) UUID userId`.
 - After adding or changing a dependency, run `./gradlew resolveAndLockAll --write-locks` and commit the changed `gradle.lockfile`s.
 - Never commit secrets (`.env*` is ignored). `JWT_SECRET` must be set outside local dev.
 - Add or update tests in `AccountFlowTest` (MockMvc against real Postgres) for every endpoint change.

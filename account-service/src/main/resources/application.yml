@@ -21,19 +21,7 @@ management:
       exposure:
         include: health,info
 
-# Shared security (lib-auth): same JWT_SECRET in every service
-rideapp:
-  auth:
-    # HS256 key, at least 32 characters. Always set JWT_SECRET outside local dev.
-    jwt-secret: ${JWT_SECRET:local-dev-only-secret-change-me-0123456789}
-    issuer: ${JWT_ISSUER:svc-account-service}
-    public-paths:
-      - /v1/auth/**
-
 app:
-  jwt:
-    access-token-ttl: 15m
-    refresh-token-ttl: 30d
   otp:
     ttl: 5m
     resend-wait: 30s

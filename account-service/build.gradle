@@ -8,8 +8,6 @@ description = 'Accounts: riders, drivers, admins and driver onboarding'
 dependencies {
     implementation project(':account-service-contract')
 
-    // Shared security: JWT checking, roles, @CurrentUserId (brings Spring Security + OAuth2 resource server)
-    implementation 'com.rideapp:lib-auth:1.0.1'
     runtimeOnly project(':account-service-db-scripts')
 
     // Lombok (@Slf4j, @Getter, @Builder...)
@@ -34,7 +32,6 @@ dependencies {
 
     // Tests
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
-    testImplementation 'org.springframework.security:spring-security-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 

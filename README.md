@@ -2,22 +2,22 @@
 
 Accounts: riders, drivers, admins and driver onboarding.
 
-Java 21 · Spring Boot 4 · Gradle · PostgreSQL · Flyway · JWT
+Java 21 · Spring Boot 4 · Gradle · PostgreSQL · Flyway
 
 ## What it does today
 
-| Endpoint | Auth | What it does |
+> **Auth is switched off for now.** After login, the app sends the user's id in the `X-User-Id` header. Tokens (JWT via lib-auth) come back later.
+
+| Endpoint | Needs | What it does |
 |---|---|---|
 | `POST /v1/auth/otp/send` | open | Text a 6-digit login code to a US phone number |
-| `POST /v1/auth/otp/verify` | open | Check the code → access + refresh tokens. Creates the account on first login (`newUser: true`) |
-| `POST /v1/auth/refresh` | open | Swap a refresh token for new tokens (each refresh token works once) |
-| `POST /v1/auth/logout` | open | Revoke a refresh token |
-| `GET /v1/profile` | token | The signed-in user, with driver info if they drive |
-| `PATCH /v1/profile` | token | Set name (finishes sign-up) and/or email |
-| `GET/POST /v1/saved-places`, `DELETE …/{id}` | token | Home, Work and other shortcuts (max 10) |
-| `POST /v1/driver` | token | Apply to drive (`{"plan":"PRO"}` or COMMISSION) |
-| `PUT /v1/driver/plan` | token | Switch plan |
-| `GET/POST /v1/vehicles` | token | A driver's cars |
+| `POST /v1/auth/otp/verify` | open | Check the code → the user. Creates the account on first login (`newUser: true`) |
+| `GET /v1/profile` | `X-User-Id` | The signed-in user, with driver info if they drive |
+| `PATCH /v1/profile` | `X-User-Id` | Set name (finishes sign-up) and/or email |
+| `GET/POST /v1/saved-places`, `DELETE …/{id}` | `X-User-Id` | Home, Work and other shortcuts (max 10) |
+| `POST /v1/driver` | `X-User-Id` | Apply to drive (`{"plan":"PRO"}` or COMMISSION) |
+| `PUT /v1/driver/plan` | `X-User-Id` | Switch plan |
+| `GET/POST /v1/vehicles` | `X-User-Id` | A driver's cars |
 | `GET /actuator/health` | open | Health check |
 
 Errors are problem JSON: `{"status":400,"detail":"That code isn't right. 4 tries left."}`
@@ -25,18 +25,9 @@ Errors are problem JSON: `{"status":400,"detail":"That code isn't right. 4 tries
 ### Login rules
 
 - Codes: 6 digits, valid 5 minutes, 5 wrong tries, one new code per 30 seconds, max 5 per hour per phone. Only a hash is stored.
-- Access token: JWT (HS256), 15 minutes, `sub` = user id, `role` = RIDER / DRIVER / ADMIN. Other services check it with the same `JWT_SECRET`.
-- Refresh token: random, 30 days, stored as a hash, replaced on every use. If an old one is reused, all of that user's sessions end.
 - **No SMS is sent yet** (`LoggingSmsSender`). With the `local` profile the code is returned as `devCode` in the response.
 
 ## Run it locally
-
-**One-time setup:** security comes from our shared library [lib-auth](https://github.com/jmodadug/lib-auth), which Gradle downloads from GitHub Packages. GitHub asks for a token even for downloads: create a classic token with `read:packages` and add it to `~/.gradle/gradle.properties` (your home folder, never the project):
-
-```
-gpr.user=jmodadug
-gpr.key=<token>
-```
 
 You need JDK 21 and a running PostgreSQL with an `accounts` database. Gradle comes with the project (`./gradlew`).
 Defaults are `localhost:5432`, user and password `accounts`; set `DB_URL`, `DB_USER`, `DB_PASSWORD` to use your own.
@@ -70,7 +61,7 @@ Tests run against that same database: `cicd/scripts/run-unit-tests.sh`. CI does 
 
 ```
 com.rideapp.account
-├── config        Spring config: security, JWT, OTP settings, Clock
+├── config        Spring config: OTP settings, Clock
 ├── constants     API paths and business limits
 ├── controller    REST endpoints (thin: validate, call a service, return a response)
 ├── service       Business logic and transactions
@@ -82,7 +73,7 @@ com.rideapp.account
 └── util          Small helpers: phone numbers, hashing
 ```
 
-`model` (requests, responses, TokenPair) and `enums` live in `account-service-contract`.
+`model` (requests and responses) and `enums` live in `account-service-contract`.
 
 Rule of thumb: controllers never touch repositories or entities directly; services never return entities.
 
@@ -106,7 +97,6 @@ Pull requests run version → tests → build. Pushes to `main` also push the im
 | Variable | Default | Notes |
 |---|---|---|
 | `DB_URL`, `DB_USER`, `DB_PASSWORD` | localhost:5432/accounts | |
-| `JWT_SECRET` | dev-only value | **Set in every real environment**, 32+ characters, same value in all services |
 | `OTP_PEPPER` | dev-only value | Secret mixed into code hashes |
 | `OTP_EXPOSE_CODE` | false | Dev only: return the code in the response |
 | `PORT` | 8081 | |

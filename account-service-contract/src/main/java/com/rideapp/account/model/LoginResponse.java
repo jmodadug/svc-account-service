@@ -1,6 +1,8 @@
 package com.rideapp.account.model;
 
-/** Tokens plus the user. newUser = true means the app should ask for the user's name next. */
-public record LoginResponse(String accessToken, long expiresInSeconds, String refreshToken, boolean newUser,
-                            UserResponse user) {
+/**
+ * Result of a successful code check. newUser = true means the app should ask for the user's name next.
+ * Tokens are added back when auth is integrated; until then the app sends user.id in the X-User-Id header.
+ */
+public record LoginResponse(boolean newUser, UserResponse user) {
 }

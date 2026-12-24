@@ -1,21 +1,18 @@
 package com.rideapp.account.controller;
 
 import com.rideapp.account.constants.ApiPaths;
-import com.rideapp.account.model.RefreshTokenRequest;
 import com.rideapp.account.model.SendCodeRequest;
 import com.rideapp.account.model.VerifyCodeRequest;
 import com.rideapp.account.model.CodeSentResponse;
 import com.rideapp.account.model.LoginResponse;
 import com.rideapp.account.service.AuthService;
 import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Open endpoints (no token needed) for logging in. */
+/** Logging in with a phone code. */
 @RestController
 @RequestMapping(ApiPaths.AUTH)
 public class AuthController {
@@ -32,21 +29,9 @@ public class AuthController {
         return authService.sendCode(request.phone());
     }
 
-    /** Step 2: check the code; returns tokens (and creates the account on first login). */
+    /** Step 2: check the code; returns the user (and creates the account on first login). */
     @PostMapping(ApiPaths.OTP_VERIFY)
     public LoginResponse verifyCode(@Valid @RequestBody VerifyCodeRequest request) {
         return authService.verifyCode(request.phone(), request.code());
-    }
-
-    /** Swap a refresh token for new tokens. Each refresh token works once. */
-    @PostMapping(ApiPaths.REFRESH)
-    public LoginResponse refresh(@Valid @RequestBody RefreshTokenRequest request) {
-        return authService.refresh(request.refreshToken());
-    }
-
-    @PostMapping(ApiPaths.LOGOUT)
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void logout(@Valid @RequestBody RefreshTokenRequest request) {
-        authService.logout(request.refreshToken());
     }
 }

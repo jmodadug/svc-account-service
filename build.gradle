@@ -18,24 +18,6 @@ subprojects {
     }
 
     repositories {
-        // Our own libraries (com.rideapp, e.g. lib-auth) come ONLY from GitHub Packages, everything else
-        // only from Maven Central. GitHub needs a token even to download: put gpr.user / gpr.key in
-        // ~/.gradle/gradle.properties on your Mac; CI sets GITHUB_ACTOR / GITHUB_TOKEN.
-        exclusiveContent {
-            forRepository {
-                maven {
-                    name = 'RideAppLibAuth'
-                    url = uri('https://maven.pkg.github.com/jmodadug/lib-auth')
-                    credentials {
-                        username = findProperty('gpr.user') ?: System.getenv('GITHUB_ACTOR')
-                        password = findProperty('gpr.key') ?: System.getenv('GITHUB_TOKEN')
-                    }
-                }
-            }
-            filter {
-                includeGroup 'com.rideapp'
-            }
-        }
         mavenCentral()
     }
 

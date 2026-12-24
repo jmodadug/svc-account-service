@@ -7,9 +7,6 @@ public final class AppConstants {
     public static final int OTP_CODE_DIGITS = 6;
     public static final int OTP_MAX_CODES_PER_HOUR = 5;
 
-    /** Refresh tokens: random bytes before encoding. */
-    public static final int REFRESH_TOKEN_BYTES = 32;
-
     /** Profile limits. */
     public static final int MAX_SAVED_PLACES = 10;
     public static final int OLDEST_VEHICLE_AGE_YEARS = 15;

@@ -1,6 +1,5 @@
 package com.rideapp.account.service;
 
-import com.rideapp.account.model.TokenPair;
 import com.rideapp.account.entity.RiderProfile;
 import com.rideapp.account.entity.User;
 import com.rideapp.account.enums.UserStatus;
@@ -16,26 +15,22 @@ import com.rideapp.account.util.PhoneNumbers;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.UUID;
-
 /**
- * Phone login. Same flow for new and returning users: send code → verify code → tokens.
+ * Phone login. Same flow for new and returning users: send code → verify code → user.
  * New users are created on first verify; the app then asks for their name (newUser = true).
  */
 @Service
 public class AuthService {
 
     private final OtpService otpService;
-    private final TokenService tokenService;
     private final UserRepository userRepository;
     private final RiderProfileRepository riderProfileRepository;
     private final DriverProfileRepository driverProfileRepository;
 
-    public AuthService(OtpService otpService, TokenService tokenService, UserRepository userRepository,
+    public AuthService(OtpService otpService, UserRepository userRepository,
                        RiderProfileRepository riderProfileRepository,
                        DriverProfileRepository driverProfileRepository) {
         this.otpService = otpService;
-        this.tokenService = tokenService;
         this.userRepository = userRepository;
         this.riderProfileRepository = riderProfileRepository;
         this.driverProfileRepository = driverProfileRepository;
@@ -59,25 +54,10 @@ public class AuthService {
         return login(user);
     }
 
-    @Transactional(noRollbackFor = ApiException.class)
-    public LoginResponse refresh(String refreshToken) {
-        UUID userId = tokenService.consumeRefreshToken(refreshToken);
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> ApiException.unauthorized("Please log in again"));
-        ensureActive(user);
-        return login(user);
-    }
-
-    public void logout(String refreshToken) {
-        tokenService.revokeRefreshToken(refreshToken);
-    }
-
     private LoginResponse login(User user) {
-        TokenPair tokens = tokenService.issueTokens(user);
         UserResponse userResponse = ResponseMapper.toUserResponse(user,
                 driverProfileRepository.findById(user.getId()).orElse(null));
-        return new LoginResponse(tokens.accessToken(), tokens.expiresInSeconds(), tokens.refreshToken(),
-                !user.isProfileComplete(), userResponse);
+        return new LoginResponse(!user.isProfileComplete(), userResponse);
     }
 
     private static void ensureActive(User user) {

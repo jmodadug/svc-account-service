@@ -6,8 +6,8 @@ spring:
     name: svc-account-service
   datasource:
     url: jdbc:postgresql://localhost:5432/rideapp
-    username: accounts
-    password: accounts
+    username: jayakrishnamodadugu
+    password: jayakrishnamodadugu
   jpa:
     open-in-view: false
     hibernate:

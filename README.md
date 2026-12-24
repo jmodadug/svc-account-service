@@ -29,8 +29,8 @@ Errors are problem JSON: `{"status":400,"detail":"That code isn't right. 4 tries
 
 ## Run it locally
 
-You need JDK 21 and a running PostgreSQL with an `accounts` database. Gradle comes with the project (`./gradlew`).
-Defaults are `localhost:5432`, user and password `accounts`; set `DB_URL`, `DB_USER`, `DB_PASSWORD` to use your own.
+You need JDK 21 and a running PostgreSQL with a `rideapp` database. Gradle comes with the project (`./gradlew`).
+Defaults are database `rideapp` on `localhost:5432`, user and password `accounts`; set `DB_URL`, `DB_USER`, `DB_PASSWORD` to use your own.
 
 ```bash
 ./gradlew bootRun --args='--spring.profiles.active=local'   # API on http://localhost:8081
@@ -96,7 +96,7 @@ Pull requests run version → tests → build. Pushes to `main` also push the im
 
 | Variable | Default | Notes |
 |---|---|---|
-| `DB_URL`, `DB_USER`, `DB_PASSWORD` | localhost:5432/accounts | |
+| `DB_URL`, `DB_USER`, `DB_PASSWORD` | localhost:5432/rideapp | |
 | `OTP_PEPPER` | dev-only value | Secret mixed into code hashes |
 | `OTP_EXPOSE_CODE` | false | Dev only: return the code in the response |
 | `PORT` | 8081 | |

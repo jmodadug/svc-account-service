@@ -2,7 +2,7 @@ spring:
   application:
     name: svc-account-service
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/accounts}
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/rideapp}
     username: ${DB_USER:accounts}
     password: ${DB_PASSWORD:accounts}
   jpa:

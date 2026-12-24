@@ -2,7 +2,7 @@
 
 Accounts: riders, drivers, admins and driver onboarding.
 
-Java 21 · Spring Boot 4 · PostgreSQL · Flyway · JWT
+Java 21 · Spring Boot 4 · Gradle · PostgreSQL · Flyway · JWT
 
 ## What it does today
 
@@ -31,11 +31,11 @@ Errors are problem JSON: `{"status":400,"detail":"That code isn't right. 4 tries
 
 ## Run it locally
 
-You need JDK 21, Maven 3.9+ and Docker.
+You need JDK 21 and Docker. Gradle comes with the project (`./gradlew`).
 
 ```bash
 docker compose up -d                                   # PostgreSQL on localhost:5433
-mvn spring-boot:run -Dspring-boot.run.profiles=local   # API on http://localhost:8081
+./gradlew bootRun --args='--spring.profiles.active=local'   # API on http://localhost:8081
 ```
 
 Try it:
@@ -50,7 +50,7 @@ curl -s -X POST localhost:8081/api/v1/auth/otp/verify -H 'Content-Type: applicat
 ```
 
 Tests run against a real database: `docker compose up -d`, then
-`DB_URL=jdbc:postgresql://localhost:5433/accounts mvn verify`. CI does the same with a Postgres service container.
+`DB_URL=jdbc:postgresql://localhost:5433/accounts ./gradlew test`. CI does the same with a Postgres service container.
 
 ## Code layout
 

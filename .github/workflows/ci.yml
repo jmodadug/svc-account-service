@@ -2,8 +2,11 @@ name: CI
 
 on:
   push:
-    branches: [master, main]
+    branches: [main]
   pull_request:
+
+permissions:
+  contents: write   # only used to commit the Gradle wrapper the first time
 
 jobs:
   build:
@@ -36,7 +39,26 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: maven
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: ${{ hashFiles('gradlew') == '' && 'current' || 'wrapper' }}
+
+      # First run only: create the Gradle wrapper (gradlew) so everyone builds with the same version.
+      - name: Generate Gradle wrapper
+        if: hashFiles('gradlew') == ''
+        run: gradle wrapper
 
       - name: Build and test
-        run: mvn -B verify
+        run: ./gradlew build
+
+      - name: Commit Gradle wrapper
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          git add gradlew gradlew.bat gradle/wrapper
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Add Gradle wrapper"
+            git push
+          fi

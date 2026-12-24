@@ -19,6 +19,16 @@ repositories {
 }
 
 dependencies {
+
+    // Lombok (@Slf4j, @Getter, @Builder...)
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+    testCompileOnly 'org.projectlombok:lombok'
+    testAnnotationProcessor 'org.projectlombok:lombok'
+
+    // Swagger UI + @Operation (springdoc 3.x is the line for Spring Boot 4)
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.0'
+
     // Web + validation
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
@@ -33,15 +43,6 @@ dependencies {
     // Security: issues and checks JWTs
     implementation 'org.springframework.boot:spring-boot-starter-security'
     implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
-
-    // Lombok (@Slf4j, @Getter, @Builder...)
-    compileOnly 'org.projectlombok:lombok'
-    annotationProcessor 'org.projectlombok:lombok'
-    testCompileOnly 'org.projectlombok:lombok'
-    testAnnotationProcessor 'org.projectlombok:lombok'
-
-    // API docs: Swagger UI at /swagger-ui.html, OpenAPI JSON at /v3/api-docs
-    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.0'
 
     // Tests
     testImplementation 'org.springframework.boot:spring-boot-starter-test'

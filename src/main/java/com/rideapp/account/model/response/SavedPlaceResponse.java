@@ -1,4 +1,4 @@
-package com.rideapp.account.response;
+package com.rideapp.account.model.response;
 
 import java.util.UUID;
 

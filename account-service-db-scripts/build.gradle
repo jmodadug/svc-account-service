@@ -1,3 +1,4 @@
-// Flyway migrations for the accounts database, packaged as a jar (src/main/resources/db/migration).
-// The service runs them on startup. Never edit a migration that has run; add V2__..., V3__... instead.
+// Liquibase changelogs for the accounts database, packaged as a jar (src/main/resources/db/changelog).
+// The service runs them on startup. Never edit a changeset that has run; add a new file
+// (changes/002-....sql) and include it in db.changelog-master.yaml.
 description = 'Database migrations for the account service'

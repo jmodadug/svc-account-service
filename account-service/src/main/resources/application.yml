@@ -8,9 +8,9 @@ spring:
   jpa:
     open-in-view: false
     hibernate:
-      ddl-auto: validate   # Flyway owns the schema; Hibernate only checks it matches
-  flyway:
-    enabled: true
+      ddl-auto: validate   # Liquibase owns the schema; Hibernate only checks it matches
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml   # from account-service-db-scripts
 
 server:
   port: ${PORT:8081}

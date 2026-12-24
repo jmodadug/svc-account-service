@@ -2,7 +2,7 @@
 
 Accounts: riders, drivers, admins and driver onboarding.
 
-Java 21 · Spring Boot 4 · Gradle · PostgreSQL · Flyway
+Java 21 · Spring Boot 4 · Gradle · PostgreSQL · Liquibase
 
 ## What it does today
 
@@ -54,7 +54,7 @@ Tests run against that same database: `cicd/scripts/run-unit-tests.sh`. CI does 
 | Module | Contents |
 |---|---|
 | `account-service-contract` | Request/response records (`model`) and enums, shared with other services |
-| `account-service-db-scripts` | Flyway migrations (`db/migration`) |
+| `account-service-db-scripts` | Liquibase changelogs (`db/changelog`) |
 | `account-service` | The Spring Boot app |
 
 ## Code layout (account-service)
@@ -103,8 +103,15 @@ Pull requests run version → tests → build. Pushes to `main` also push the im
 
 ## Database
 
-Flyway migrations live in `src/main/resources/db/migration`. Never edit one that has run anywhere;
-add the next `V2__...sql` instead. Hibernate only validates the schema (`ddl-auto: validate`).
+Liquibase runs on startup. Changes live in `account-service-db-scripts/src/main/resources/db/changelog`:
+
+- `db.changelog-master.yaml` lists the files in order.
+- `changes/NNN-description.sql` are SQL files in Liquibase's formatted-SQL style: each table or change is a
+  `--changeset rideapp:<id>` with a `--rollback` line.
+
+Never edit a changeset that has run anywhere (Liquibase checks a checksum and stops). Add `changes/002-....sql`
+and include it in the master file. Liquibase records what ran in the `databasechangelog` table.
+Hibernate only validates the schema (`ddl-auto: validate`).
 
 ## Next
 

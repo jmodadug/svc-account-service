@@ -8,13 +8,13 @@ Phone OTP login. REST under `/v1`.
 
 **Auth is switched off for now.** Login returns the user; profile endpoints take the user id from the `X-User-Id` header. No JWTs, no Spring Security. It comes back later via the shared library lib-auth (repo jmodadug/lib-auth).
 
-Java 21 · Spring Boot 4.1 · Gradle (wrapper) · PostgreSQL 17 · Flyway · Lombok · springdoc (Swagger)
+Java 21 · Spring Boot 4.1 · Gradle (wrapper) · PostgreSQL 17 · Liquibase · Lombok · springdoc (Swagger)
 
 ## Modules
 | Module | What goes in it |
 |---|---|
 | `account-service-contract` | Request/response records (`com.rideapp.account.model`) and enums. No Spring, no entities. Other services may depend on it. |
-| `account-service-db-scripts` | Flyway migrations in `src/main/resources/db/migration`. |
+| `account-service-db-scripts` | Liquibase changelogs in `src/main/resources/db/changelog` (master YAML + formatted-SQL files in `changes/`). |
 | `account-service` | The Spring Boot app: config, constants, controller, service, repository, entity, mapper, exception, integration, util. |
 
 ## Commands
@@ -31,7 +31,7 @@ cicd/scripts/run-unit-tests.sh                              # all tests (needs t
 - Services hold the logic and transactions (`@Transactional`, `readOnly = true` for reads) and never return entities; map with `ResponseMapper`.
 - Request/response classes are Java records in `model`; entities are classes with Lombok `@Getter`, `@NoArgsConstructor(access = PROTECTED)`, and `@Setter` only on fields that may change.
 - Paths live in `constants/ApiPaths`; business limits in `constants/AppConstants`; durations and secrets in `application.yml` (env vars).
-- Schema changes: add a new `V<n>__description.sql`. Never edit a migration that has already run.
+- Schema changes: add `changes/NNN-description.sql` (formatted SQL, `--changeset rideapp:NNN-...` with `--rollback`) and include it in `db.changelog-master.yaml`. Never edit a changeset that has already run.
 - Errors: throw `ApiException`; `GlobalExceptionHandler` turns it into problem JSON.
 - Every endpoint gets `@Operation(summary = ...)`. Until auth is back, take the user id with `@RequestHeader(ApiPaths.USER_ID_HEADER) UUID userId`.
 - After adding or changing a dependency, run `./gradlew resolveAndLockAll --write-locks` and commit the changed `gradle.lockfile`s.

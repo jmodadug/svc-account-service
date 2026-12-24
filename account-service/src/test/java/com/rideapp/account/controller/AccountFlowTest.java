@@ -190,7 +190,9 @@ class AccountFlowTest {
     @Test
     void apiDocsArePublic() throws Exception {
         mvc.perform(get("/v3/api-docs")).andExpect(status().isOk())
-                .andExpect(jsonPath("$.paths['/v1/profile']").exists());
+                .andExpect(jsonPath("$.paths['/v1/profile']").exists())
+                // the user id comes from the token, so it must not show up as a request parameter
+                .andExpect(jsonPath("$.paths['/v1/profile'].get.parameters").doesNotExist());
     }
 
     // ------------------------------------------------------------------ helpers

@@ -37,6 +37,8 @@ jobs:
       DB_URL: jdbc:postgresql://localhost:5432/accounts
       DB_USER: accounts
       DB_PASSWORD: accounts
+      # lets Gradle download lib-auth from GitHub Packages (GITHUB_ACTOR is set by Actions)
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
     steps:
       - uses: actions/checkout@v4

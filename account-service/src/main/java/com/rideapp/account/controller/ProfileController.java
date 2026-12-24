@@ -1,6 +1,8 @@
 package com.rideapp.account.controller;
 
 import com.rideapp.account.constants.ApiPaths;
+import com.rideapp.auth.CurrentUserId;
+import com.rideapp.auth.Roles;
 import com.rideapp.account.model.ChangePlanRequest;
 import com.rideapp.account.model.DriverApplicationRequest;
 import com.rideapp.account.model.SavedPlaceRequest;
@@ -13,12 +15,9 @@ import com.rideapp.account.service.ProfileService;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -47,62 +46,66 @@ public class ProfileController {
 
     @Operation(summary = "Get the signed-in user's profile, with driver details if they drive")
     @GetMapping(path = ApiPaths.PROFILE, produces = MediaType.APPLICATION_JSON_VALUE)
-    @PreAuthorize("hasAnyRole('RIDER', 'DRIVER', 'ADMIN')")
-    public UserResponse getProfile(@AuthenticationPrincipal Jwt jwt) {
-        log.debug("Profile requested by user {}", jwt.getSubject());
-        return profileService.getProfile(userId(jwt));
+    @PreAuthorize(Roles.ANY_USER)
+    public UserResponse getProfile(@CurrentUserId UUID userId) {
+        log.debug("Profile requested by user {}", userId);
+        return profileService.getProfile(userId);
     }
 
     /** Fill in name (finishes sign-up) and/or email. Send only the fields to change. */
     @PatchMapping(ApiPaths.PROFILE)
-    public UserResponse updateProfile(@AuthenticationPrincipal Jwt jwt,
+    @PreAuthorize(Roles.ANY_USER)
+    public UserResponse updateProfile(@CurrentUserId UUID userId,
                                       @Valid @RequestBody UpdateProfileRequest request) {
-        return profileService.updateProfile(userId(jwt), request);
+        return profileService.updateProfile(userId, request);
     }
 
     @GetMapping(ApiPaths.SAVED_PLACES)
-    public List<SavedPlaceResponse> getSavedPlaces(@AuthenticationPrincipal Jwt jwt) {
-        return profileService.getSavedPlaces(userId(jwt));
+    @PreAuthorize(Roles.ANY_USER)
+    public List<SavedPlaceResponse> getSavedPlaces(@CurrentUserId UUID userId) {
+        return profileService.getSavedPlaces(userId);
     }
 
     @PostMapping(ApiPaths.SAVED_PLACES)
+    @PreAuthorize(Roles.ANY_USER)
     @ResponseStatus(HttpStatus.CREATED)
-    public SavedPlaceResponse addSavedPlace(@AuthenticationPrincipal Jwt jwt,
+    public SavedPlaceResponse addSavedPlace(@CurrentUserId UUID userId,
                                             @Valid @RequestBody SavedPlaceRequest request) {
-        return profileService.addSavedPlace(userId(jwt), request);
+        return profileService.addSavedPlace(userId, request);
     }
 
     @DeleteMapping(ApiPaths.SAVED_PLACE_BY_ID)
+    @PreAuthorize(Roles.ANY_USER)
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteSavedPlace(@AuthenticationPrincipal Jwt jwt, @PathVariable("placeId") UUID placeId) {
-        profileService.deleteSavedPlace(userId(jwt), placeId);
+    public void deleteSavedPlace(@CurrentUserId UUID userId, @PathVariable("placeId") UUID placeId) {
+        profileService.deleteSavedPlace(userId, placeId);
     }
 
     /** Apply to become a driver (plan defaults to COMMISSION). */
     @PostMapping(ApiPaths.DRIVER)
+    @PreAuthorize(Roles.ANY_USER)
     @ResponseStatus(HttpStatus.CREATED)
-    public UserResponse applyToDrive(@AuthenticationPrincipal Jwt jwt,
+    public UserResponse applyToDrive(@CurrentUserId UUID userId,
                                      @RequestBody(required = false) DriverApplicationRequest request) {
-        return profileService.applyToDrive(userId(jwt), request == null ? null : request.plan());
+        return profileService.applyToDrive(userId, request == null ? null : request.plan());
     }
 
     @PutMapping(ApiPaths.DRIVER_PLAN)
-    public UserResponse changePlan(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody ChangePlanRequest request) {
-        return profileService.changePlan(userId(jwt), request.plan());
+    @PreAuthorize(Roles.ANY_USER)
+    public UserResponse changePlan(@CurrentUserId UUID userId, @Valid @RequestBody ChangePlanRequest request) {
+        return profileService.changePlan(userId, request.plan());
     }
 
     @GetMapping(ApiPaths.VEHICLES)
-    public List<VehicleResponse> getVehicles(@AuthenticationPrincipal Jwt jwt) {
-        return profileService.getVehicles(userId(jwt));
+    @PreAuthorize(Roles.ANY_USER)
+    public List<VehicleResponse> getVehicles(@CurrentUserId UUID userId) {
+        return profileService.getVehicles(userId);
     }
 
     @PostMapping(ApiPaths.VEHICLES)
+    @PreAuthorize(Roles.ANY_USER)
     @ResponseStatus(HttpStatus.CREATED)
-    public VehicleResponse addVehicle(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody VehicleRequest request) {
-        return profileService.addVehicle(userId(jwt), request);
-    }
-
-    private static UUID userId(Jwt jwt) {
-        return UUID.fromString(jwt.getSubject());
+    public VehicleResponse addVehicle(@CurrentUserId UUID userId, @Valid @RequestBody VehicleRequest request) {
+        return profileService.addVehicle(userId, request);
     }
 }

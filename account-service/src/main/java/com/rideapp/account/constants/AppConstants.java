@@ -10,10 +10,6 @@ public final class AppConstants {
     /** Refresh tokens: random bytes before encoding. */
     public static final int REFRESH_TOKEN_BYTES = 32;
 
-    /** JWT claim holding RIDER, DRIVER or ADMIN. */
-    public static final String JWT_ROLE_CLAIM = "role";
-    public static final String ROLE_PREFIX = "ROLE_";
-
     /** Profile limits. */
     public static final int MAX_SAVED_PLACES = 10;
     public static final int OLDEST_VEHICLE_AGE_YEARS = 15;

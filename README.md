@@ -31,6 +31,13 @@ Errors are problem JSON: `{"status":400,"detail":"That code isn't right. 4 tries
 
 ## Run it locally
 
+**One-time setup:** security comes from our shared library [lib-auth](https://github.com/jmodadug/lib-auth), which Gradle downloads from GitHub Packages. GitHub asks for a token even for downloads: create a classic token with `read:packages` and add it to `~/.gradle/gradle.properties` (your home folder, never the project):
+
+```
+gpr.user=jmodadug
+gpr.key=<token>
+```
+
 You need JDK 21 and a running PostgreSQL with an `accounts` database. Gradle comes with the project (`./gradlew`).
 Defaults are `localhost:5432`, user and password `accounts`; set `DB_URL`, `DB_USER`, `DB_PASSWORD` to use your own.
 

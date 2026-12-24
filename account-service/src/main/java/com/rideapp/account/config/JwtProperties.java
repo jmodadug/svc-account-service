@@ -4,13 +4,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 
 import java.time.Duration;
 
-/** Settings under app.jwt in application.yml. */
+/** Token lifetimes under app.jwt in application.yml. The key and issuer are rideapp.auth.* (lib-auth). */
 @ConfigurationProperties("app.jwt")
-public record JwtProperties(String secret, String issuer, Duration accessTokenTtl, Duration refreshTokenTtl) {
-
-    public JwtProperties {
-        if (secret == null || secret.length() < 32) {
-            throw new IllegalStateException("app.jwt.secret (JWT_SECRET) must be at least 32 characters");
-        }
-    }
+public record JwtProperties(Duration accessTokenTtl, Duration refreshTokenTtl) {
 }

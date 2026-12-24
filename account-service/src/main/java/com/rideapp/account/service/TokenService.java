@@ -1,6 +1,8 @@
 package com.rideapp.account.service;
 
 import com.rideapp.account.config.JwtProperties;
+import com.rideapp.auth.AuthClaims;
+import com.rideapp.auth.RideAppAuthProperties;
 import com.rideapp.account.constants.AppConstants;
 import com.rideapp.account.model.TokenPair;
 import com.rideapp.account.entity.RefreshToken;
@@ -30,13 +32,15 @@ public class TokenService {
 
     private final JwtEncoder jwtEncoder;
     private final JwtProperties jwtProperties;
+    private final RideAppAuthProperties authProperties;
     private final RefreshTokenRepository refreshTokenRepository;
     private final Clock clock;
 
-    public TokenService(JwtEncoder jwtEncoder, JwtProperties jwtProperties,
+    public TokenService(JwtEncoder jwtEncoder, JwtProperties jwtProperties, RideAppAuthProperties authProperties,
                         RefreshTokenRepository refreshTokenRepository, Clock clock) {
         this.jwtEncoder = jwtEncoder;
         this.jwtProperties = jwtProperties;
+        this.authProperties = authProperties;
         this.refreshTokenRepository = refreshTokenRepository;
         this.clock = clock;
     }
@@ -45,11 +49,11 @@ public class TokenService {
     public TokenPair issueTokens(User user) {
         Instant now = clock.instant();
         JwtClaimsSet claims = JwtClaimsSet.builder()
-                .issuer(jwtProperties.issuer())
+                .issuer(authProperties.issuer())
                 .subject(user.getId().toString())
                 .issuedAt(now)
                 .expiresAt(now.plus(jwtProperties.accessTokenTtl()))
-                .claim(AppConstants.JWT_ROLE_CLAIM, user.getRole().name())
+                .claim(AuthClaims.ROLE, user.getRole().name())
                 .build();
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
         String accessToken = jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();

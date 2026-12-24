@@ -40,9 +40,13 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      # Uses ./gradlew when it exists; installs the latest Gradle only until the wrapper is committed.
       - uses: gradle/actions/setup-gradle@v4
+        if: hashFiles('gradlew') != ''
+      - uses: gradle/actions/setup-gradle@v4
+        if: hashFiles('gradlew') == ''
         with:
-          gradle-version: ${{ hashFiles('gradlew') == '' && 'current' || 'wrapper' }}
+          gradle-version: current
 
       # First run only: create the Gradle wrapper (gradlew) so everyone builds with the same version.
       - name: Generate Gradle wrapper

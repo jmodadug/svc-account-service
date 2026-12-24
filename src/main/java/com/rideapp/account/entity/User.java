@@ -12,12 +12,18 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.time.Instant;
 import java.util.UUID;
 
 /** Everyone who signs in: riders, drivers and admins. */
 @Entity
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)   // JPA needs an empty constructor
 @Table(name = "users")
 public class User {
 
@@ -29,17 +35,21 @@ public class User {
     private String phone;
 
     @Column(length = 254)
+    @Setter
     private String email;
 
     @Column(length = 80)
+    @Setter
     private String name;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
+    @Setter
     private UserRole role = UserRole.RIDER;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
+    @Setter
     private UserStatus status = UserStatus.ACTIVE;
 
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -47,9 +57,6 @@ public class User {
 
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt = Instant.now();
-
-    protected User() {
-    }
 
     public User(String phone) {
         this.phone = phone;
@@ -64,16 +71,4 @@ public class User {
     public boolean isProfileComplete() {
         return name != null && !name.isBlank();
     }
-
-    public UUID getId() { return id; }
-    public String getPhone() { return phone; }
-    public String getEmail() { return email; }
-    public void setEmail(String email) { this.email = email; }
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
-    public UserRole getRole() { return role; }
-    public void setRole(UserRole role) { this.role = role; }
-    public UserStatus getStatus() { return status; }
-    public void setStatus(UserStatus status) { this.status = status; }
-    public Instant getCreatedAt() { return createdAt; }
 }

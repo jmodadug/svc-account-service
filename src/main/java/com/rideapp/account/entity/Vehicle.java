@@ -10,11 +10,16 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.time.Instant;
 import java.util.UUID;
 
 @Entity
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)   // JPA needs an empty constructor
 @Table(name = "vehicles")
 public class Vehicle {
 
@@ -50,9 +55,6 @@ public class Vehicle {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
-    protected Vehicle() {
-    }
-
     public Vehicle(UUID driverId, String make, String model, int year, String color, String plate,
                    VehicleType vehicleType) {
         this.driverId = driverId;
@@ -63,14 +65,4 @@ public class Vehicle {
         this.plate = plate;
         this.vehicleType = vehicleType;
     }
-
-    public UUID getId() { return id; }
-    public UUID getDriverId() { return driverId; }
-    public String getMake() { return make; }
-    public String getModel() { return model; }
-    public int getYear() { return year; }
-    public String getColor() { return color; }
-    public String getPlate() { return plate; }
-    public VehicleType getVehicleType() { return vehicleType; }
-    public boolean isActive() { return active; }
 }

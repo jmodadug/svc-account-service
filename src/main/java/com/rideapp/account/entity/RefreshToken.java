@@ -6,12 +6,17 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.time.Instant;
 import java.util.UUID;
 
 /** Long-lived token the app uses to get new access tokens. Stored as a hash, rotated on every use. */
 @Entity
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)   // JPA needs an empty constructor
 @Table(name = "refresh_tokens")
 public class RefreshToken {
 
@@ -34,9 +39,6 @@ public class RefreshToken {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
-    protected RefreshToken() {
-    }
-
     public RefreshToken(UUID userId, String tokenHash, Instant createdAt, Instant expiresAt) {
         this.userId = userId;
         this.tokenHash = tokenHash;
@@ -47,8 +49,4 @@ public class RefreshToken {
     public void revoke() {
         revoked = true;
     }
-
-    public UUID getUserId() { return userId; }
-    public Instant getExpiresAt() { return expiresAt; }
-    public boolean isRevoked() { return revoked; }
 }

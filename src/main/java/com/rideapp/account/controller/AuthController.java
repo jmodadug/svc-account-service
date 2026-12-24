@@ -1,11 +1,11 @@
 package com.rideapp.account.controller;
 
 import com.rideapp.account.constants.ApiPaths;
-import com.rideapp.account.request.RefreshTokenRequest;
-import com.rideapp.account.request.SendCodeRequest;
-import com.rideapp.account.request.VerifyCodeRequest;
-import com.rideapp.account.response.CodeSentResponse;
-import com.rideapp.account.response.LoginResponse;
+import com.rideapp.account.model.request.RefreshTokenRequest;
+import com.rideapp.account.model.request.SendCodeRequest;
+import com.rideapp.account.model.request.VerifyCodeRequest;
+import com.rideapp.account.model.response.CodeSentResponse;
+import com.rideapp.account.model.response.LoginResponse;
 import com.rideapp.account.service.AuthService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;

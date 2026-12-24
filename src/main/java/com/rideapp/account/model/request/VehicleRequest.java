@@ -1,4 +1,4 @@
-package com.rideapp.account.request;
+package com.rideapp.account.model.request;
 
 import com.rideapp.account.enums.VehicleType;
 import jakarta.validation.constraints.NotBlank;

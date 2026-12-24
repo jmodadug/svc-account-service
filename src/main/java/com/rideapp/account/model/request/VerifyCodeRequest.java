@@ -1,4 +1,4 @@
-package com.rideapp.account.request;
+package com.rideapp.account.model.request;
 
 import jakarta.validation.constraints.NotBlank;
 

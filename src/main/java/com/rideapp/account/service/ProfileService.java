@@ -13,12 +13,12 @@ import com.rideapp.account.repository.DriverProfileRepository;
 import com.rideapp.account.repository.SavedPlaceRepository;
 import com.rideapp.account.repository.UserRepository;
 import com.rideapp.account.repository.VehicleRepository;
-import com.rideapp.account.request.SavedPlaceRequest;
-import com.rideapp.account.request.UpdateProfileRequest;
-import com.rideapp.account.request.VehicleRequest;
-import com.rideapp.account.response.SavedPlaceResponse;
-import com.rideapp.account.response.UserResponse;
-import com.rideapp.account.response.VehicleResponse;
+import com.rideapp.account.model.request.SavedPlaceRequest;
+import com.rideapp.account.model.request.UpdateProfileRequest;
+import com.rideapp.account.model.request.VehicleRequest;
+import com.rideapp.account.model.response.SavedPlaceResponse;
+import com.rideapp.account.model.response.UserResponse;
+import com.rideapp.account.model.response.VehicleResponse;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

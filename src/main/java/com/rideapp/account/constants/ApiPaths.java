@@ -12,7 +12,7 @@ public final class ApiPaths {
     public static final String REFRESH = "/refresh";
     public static final String LOGOUT = "/logout";
 
-    public static final String ME = API_V1 + "/me";
+    public static final String ME = API_V1 + "/v1";
     public static final String SAVED_PLACES = "/saved-places";
     public static final String SAVED_PLACE_BY_ID = "/saved-places/{placeId}";
     public static final String DRIVER = "/driver";

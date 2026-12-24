@@ -11,7 +11,9 @@ import com.rideapp.account.response.UserResponse;
 import com.rideapp.account.response.VehicleResponse;
 import com.rideapp.account.service.ProfileService;
 import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -29,17 +31,22 @@ import java.util.List;
 import java.util.UUID;
 
 /** The signed-in user's own account. The user id always comes from the access token, never the request. */
+@Slf4j
 @RestController
-@RequestMapping(ApiPaths.ME)
+@RequestMapping(ApiPaths.API_V1)
 public class ProfileController {
 
     private final ProfileService profileService;
 
+    @Autowired
     public ProfileController(ProfileService profileService) {
+
         this.profileService = profileService;
     }
 
-    @GetMapping
+    @Operation(summary = "")
+    @GetMapping(path = "", produces = "")
+    @PreAuthorize("hasRole('')")
     public UserResponse getProfile(@AuthenticationPrincipal Jwt jwt) {
         return profileService.getProfile(userId(jwt));
     }

@@ -1,0 +1,3 @@
+// Flyway migrations for the accounts database, packaged as a jar (src/main/resources/db/migration).
+// The service runs them on startup. Never edit a migration that has run; add V2__..., V3__... instead.
+description = 'Database migrations for the account service'

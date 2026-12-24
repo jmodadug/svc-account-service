@@ -1,0 +1,11 @@
+// Request/response models and enums. Other services (and tests) can depend on this jar
+// to call the account service without copying its classes.
+plugins {
+    id 'java-library'
+}
+
+description = 'API models for the account service'
+
+dependencies {
+    api 'jakarta.validation:jakarta.validation-api'
+}

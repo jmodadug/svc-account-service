@@ -1,12 +1,18 @@
 name: CI
 
+# Pull requests: test + build the image.  Push to main: the same, then push the image to GHCR.
 on:
   push:
     branches: [main]
   pull_request:
 
 permissions:
-  contents: write   # only used to commit the Gradle wrapper the first time
+  contents: read
+  packages: write   # push the Docker image to ghcr.io
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -40,29 +46,27 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      # Uses ./gradlew when it exists; installs the latest Gradle only until the wrapper is committed.
       - uses: gradle/actions/setup-gradle@v4
-        if: hashFiles('gradlew') != ''
-      - uses: gradle/actions/setup-gradle@v4
-        if: hashFiles('gradlew') == ''
+
+      - name: Set version
+        run: cicd/scripts/artifact-set-version.sh
+
+      - name: Run tests
+        run: cicd/scripts/run-unit-tests.sh
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
         with:
-          gradle-version: current
+          name: test-reports
+          path: '**/build/reports/tests/'
 
-      # First run only: create the Gradle wrapper (gradlew) so everyone builds with the same version.
-      - name: Generate Gradle wrapper
-        if: hashFiles('gradlew') == ''
-        run: gradle wrapper
+      - name: Build jar and Docker image
+        run: cicd/scripts/artifact-build.sh
 
-      - name: Build and test
-        run: ./gradlew build
-
-      - name: Commit Gradle wrapper
+      - name: Push Docker image
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: |
-          git add gradlew gradlew.bat gradle/wrapper
-          if ! git diff --cached --quiet; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "Add Gradle wrapper"
-            git push
-          fi
+        env:
+          REGISTRY_USER: ${{ github.actor }}
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: cicd/scripts/artifact-push.sh

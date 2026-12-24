@@ -36,4 +36,22 @@ subprojects {
     tasks.withType(Test).configureEach {
         useJUnitPlatform()
     }
+
+    // Each module keeps a gradle.lockfile with the exact versions of every library it uses,
+    // so builds can't change silently. Update the lockfiles after changing dependencies:
+    //   ./gradlew resolveAndLockAll --write-locks
+    dependencyLocking {
+        lockAllConfigurations()
+    }
+
+    tasks.register('resolveAndLockAll') {
+        description = 'Resolves every configuration so --write-locks records it in gradle.lockfile'
+        notCompatibleWithConfigurationCache('Resolves configurations at execution time')
+        doFirst {
+            assert gradle.startParameter.writeDependencyLocks : "Run with --write-locks"
+        }
+        doLast {
+            configurations.findAll { it.canBeResolved }.each { it.resolve() }
+        }
+    }
 }

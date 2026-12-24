@@ -90,6 +90,8 @@ GitHub Actions (`.github/workflows/ci.yml`) calls the scripts in `cicd/scripts`,
 | `artifact-build.sh` | `./gradlew assemble` + `docker build` → `ghcr.io/jmodadug/svc-account-service:<version>` |
 | `artifact-push.sh` | Pushes the image (and `:latest` on main) to GitHub Container Registry |
 
+After changing dependencies, refresh the per-module `gradle.lockfile`s with `./gradlew resolveAndLockAll --write-locks` and commit them.
+
 Pull requests run version → tests → build. Pushes to `main` also push the image.
 
 ## Configuration

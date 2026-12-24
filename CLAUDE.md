@@ -32,5 +32,6 @@ cicd/scripts/run-unit-tests.sh                              # all tests (needs t
 - Schema changes: add a new `V<n>__description.sql`. Never edit a migration that has already run.
 - Errors: throw `ApiException`; `GlobalExceptionHandler` turns it into problem JSON.
 - Every endpoint gets `@Operation(summary = ...)` and a `@PreAuthorize` role check.
+- After adding or changing a dependency, run `./gradlew resolveAndLockAll --write-locks` and commit the changed `gradle.lockfile`s.
 - Never commit secrets (`.env*` is ignored). `JWT_SECRET` must be set outside local dev.
 - Add or update tests in `AccountFlowTest` (MockMvc against real Postgres) for every endpoint change.

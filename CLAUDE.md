@@ -17,7 +17,7 @@ Java 21 · Spring Boot 4.1 · Gradle (wrapper) · PostgreSQL 17 · Flyway · Lom
 
 ## Commands
 ```bash
-docker compose up -d                                        # Postgres on localhost:5433
+# needs PostgreSQL running (default localhost:5432/accounts; override with DB_URL, DB_USER, DB_PASSWORD)
 ./gradlew bootRun --args='--spring.profiles.active=local'   # API on :8081, Swagger at /swagger-ui.html
 cicd/scripts/run-unit-tests.sh                              # all tests (needs the Postgres above)
 ./gradlew build                                             # compile + test + jars

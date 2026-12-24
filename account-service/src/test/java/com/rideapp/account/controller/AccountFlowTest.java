@@ -23,7 +23,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * End-to-end tests through the HTTP API against a real PostgreSQL
- * (docker compose locally, a service container in CI). Each test uses a fresh phone number.
+ * (your local Postgres, a service container in CI). Each test uses a fresh phone number.
  */
 @SpringBootTest(properties = "app.otp.expose-code=true")
 class AccountFlowTest {

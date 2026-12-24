@@ -31,10 +31,10 @@ Errors are problem JSON: `{"status":400,"detail":"That code isn't right. 4 tries
 
 ## Run it locally
 
-You need JDK 21 and Docker. Gradle comes with the project (`./gradlew`).
+You need JDK 21 and a running PostgreSQL with an `accounts` database. Gradle comes with the project (`./gradlew`).
+Defaults are `localhost:5432`, user and password `accounts`; set `DB_URL`, `DB_USER`, `DB_PASSWORD` to use your own.
 
 ```bash
-docker compose up -d                                   # PostgreSQL on localhost:5433
 ./gradlew bootRun --args='--spring.profiles.active=local'   # API on http://localhost:8081
 ```
 
@@ -49,8 +49,7 @@ curl -s -X POST localhost:8081/v1/auth/otp/verify -H 'Content-Type: application/
   -d '{"phone":"479-555-0100","code":"123456"}'
 ```
 
-Tests run against a real database: `docker compose up -d`, then
-`cicd/scripts/run-unit-tests.sh`. CI does the same with a Postgres service container.
+Tests run against that same database: `cicd/scripts/run-unit-tests.sh`. CI does the same with a Postgres service container.
 
 ## Modules
 

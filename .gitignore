@@ -7,7 +7,9 @@ target/
 .env.*
 *.local
 
-# Gradle
+# Gradle / IDE build output
 .gradle/
 build/
+bin/
+out/
 !gradle/wrapper/gradle-wrapper.jar

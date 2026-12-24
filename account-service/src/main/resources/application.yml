@@ -1,0 +1,41 @@
+spring:
+  application:
+    name: svc-account-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/accounts}
+    username: ${DB_USER:accounts}
+    password: ${DB_PASSWORD:accounts}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate   # Flyway owns the schema; Hibernate only checks it matches
+  flyway:
+    enabled: true
+
+server:
+  port: ${PORT:8081}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+app:
+  otp:
+    ttl: 5m
+    resend-wait: 30s
+    max-attempts: 5
+    # DEV ONLY: return the code in the API response because no SMS is sent yet.
+    expose-code: ${OTP_EXPOSE_CODE:false}
+    # Extra secret mixed into stored code hashes.
+    pepper: ${OTP_PEPPER:local-dev-only-pepper}
+
+---
+spring:
+  config:
+    activate:
+      on-profile: local
+app:
+  otp:
+    expose-code: true

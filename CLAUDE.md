@@ -19,7 +19,7 @@ Java 21 · Spring Boot 4.1 · Gradle (wrapper) · PostgreSQL 17 · Liquibase · 
 
 ## Commands
 ```bash
-# needs PostgreSQL running (default localhost:5432/rideapp; override with DB_URL, DB_USER, DB_PASSWORD)
+# needs PostgreSQL: database rideapp on localhost:5432, user/password accounts (application.yml)
 ./gradlew bootRun --args='--spring.profiles.active=local'   # API on :8081, Swagger at /swagger-ui.html
 cicd/scripts/run-unit-tests.sh                              # all tests (needs the Postgres above)
 ./gradlew build                                             # compile + test + jars
@@ -30,10 +30,10 @@ cicd/scripts/run-unit-tests.sh                              # all tests (needs t
 - Controllers are thin: validate, call a service, return a model. They never touch repositories or entities.
 - Services hold the logic and transactions (`@Transactional`, `readOnly = true` for reads) and never return entities; map with `ResponseMapper`.
 - Request/response classes are Java records in `model`; entities are classes with Lombok `@Getter`, `@NoArgsConstructor(access = PROTECTED)`, and `@Setter` only on fields that may change.
-- Paths live in `constants/ApiPaths`; business limits in `constants/AppConstants`; durations and secrets in `application.yml` (env vars).
+- Paths live in `constants/ApiPaths`; business limits in `constants/AppConstants`; settings in `application.yml` as plain local values (other environments override them with env vars like `SPRING_DATASOURCE_PASSWORD`). Never put a real password in it: the repo is public.
 - Schema changes: add `changes/NNN-description.sql` (formatted SQL, `--changeset rideapp:NNN-...` with `--rollback`) and include it in `db.changelog-master.yaml`. Never edit a changeset that has already run.
 - Errors: throw `ApiException`; `GlobalExceptionHandler` turns it into problem JSON.
 - Every endpoint gets `@Operation(summary = ...)`. Until auth is back, take the user id with `@RequestHeader(ApiPaths.USER_ID_HEADER) UUID userId`.
 - After adding or changing a dependency, run `./gradlew resolveAndLockAll --write-locks` and commit the changed `gradle.lockfile`s.
-- Never commit secrets (`.env*` is ignored). `JWT_SECRET` must be set outside local dev.
+- Never commit secrets (`.env*` is ignored).
 - Add or update tests in `AccountFlowTest` (MockMvc against real Postgres) for every endpoint change.

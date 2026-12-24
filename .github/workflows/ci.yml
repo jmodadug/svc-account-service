@@ -22,7 +22,7 @@ jobs:
       postgres:
         image: postgres:17
         env:
-          POSTGRES_DB: accounts
+          POSTGRES_DB: rideapp
           POSTGRES_USER: accounts
           POSTGRES_PASSWORD: accounts
         ports:
@@ -33,10 +33,7 @@ jobs:
           --health-timeout 5s
           --health-retries 10
 
-    env:
-      DB_URL: jdbc:postgresql://localhost:5432/accounts
-      DB_USER: accounts
-      DB_PASSWORD: accounts
+    # The database above matches application.yml (rideapp, user/password accounts), so no settings are needed.
 
     steps:
       - uses: actions/checkout@v4

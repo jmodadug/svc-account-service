@@ -1,10 +1,13 @@
+# Local development values. Never put a real password here: this repo is public.
+# Any value can still be replaced by an environment variable with the same name in capitals,
+# e.g. SPRING_DATASOURCE_PASSWORD, SERVER_PORT, APP_OTP_PEPPER (that's how other environments set them).
 spring:
   application:
     name: svc-account-service
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/rideapp}
-    username: ${DB_USER:accounts}
-    password: ${DB_PASSWORD:accounts}
+    url: jdbc:postgresql://localhost:5432/rideapp
+    username: accounts
+    password: accounts
   jpa:
     open-in-view: false
     hibernate:
@@ -13,7 +16,7 @@ spring:
     change-log: classpath:db/changelog/db.changelog-master.yaml   # from account-service-db-scripts
 
 server:
-  port: ${PORT:8081}
+  port: 8081
 
 management:
   endpoints:
@@ -27,9 +30,9 @@ app:
     resend-wait: 30s
     max-attempts: 5
     # DEV ONLY: return the code in the API response because no SMS is sent yet.
-    expose-code: ${OTP_EXPOSE_CODE:false}
+    expose-code: false
     # Extra secret mixed into stored code hashes.
-    pepper: ${OTP_PEPPER:local-dev-only-pepper}
+    pepper: local-dev-only-pepper
 
 ---
 spring:

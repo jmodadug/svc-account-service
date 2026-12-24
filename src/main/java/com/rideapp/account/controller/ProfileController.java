@@ -10,9 +10,12 @@ import com.rideapp.account.response.SavedPlaceResponse;
 import com.rideapp.account.response.UserResponse;
 import com.rideapp.account.response.VehicleResponse;
 import com.rideapp.account.service.ProfileService;
+import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -33,21 +36,21 @@ import java.util.UUID;
 /** The signed-in user's own account. The user id always comes from the access token, never the request. */
 @Slf4j
 @RestController
-@RequestMapping(ApiPaths.API_V1)
+@RequestMapping(ApiPaths.ME)
 public class ProfileController {
 
     private final ProfileService profileService;
 
     @Autowired
     public ProfileController(ProfileService profileService) {
-
         this.profileService = profileService;
     }
 
-    @Operation(summary = "")
-    @GetMapping(path = "", produces = "")
-    @PreAuthorize("hasRole('')")
+    @Operation(summary = "Get the signed-in user's profile, with driver details if they drive")
+    @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
+    @PreAuthorize("hasAnyRole('RIDER', 'DRIVER', 'ADMIN')")
     public UserResponse getProfile(@AuthenticationPrincipal Jwt jwt) {
+        log.debug("Profile requested by user {}", jwt.getSubject());
         return profileService.getProfile(userId(jwt));
     }
 

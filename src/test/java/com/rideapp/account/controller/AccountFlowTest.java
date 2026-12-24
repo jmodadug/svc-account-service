@@ -187,6 +187,12 @@ class AccountFlowTest {
         mvc.perform(get("/actuator/health")).andExpect(status().isOk());
     }
 
+    @Test
+    void apiDocsArePublic() throws Exception {
+        mvc.perform(get("/v3/api-docs")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.paths['/api/v1/me']").exists());
+    }
+
     // ------------------------------------------------------------------ helpers
 
     private String sendCode(String phone) throws Exception {

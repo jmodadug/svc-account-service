@@ -6,6 +6,7 @@ import com.rideapp.account.constants.AppConstants;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
@@ -27,6 +28,7 @@ import java.nio.charset.StandardCharsets;
  * Bearer access token issued by this service (HS256, claim "role").
  */
 @Configuration
+@EnableMethodSecurity   // turns on @PreAuthorize on controller methods
 public class SecurityConfig {
 
     @Bean
@@ -37,6 +39,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.POST, ApiPaths.AUTH_ALL).permitAll()
                         .requestMatchers(ApiPaths.HEALTH_ALL, ApiPaths.INFO).permitAll()
+                        .requestMatchers(ApiPaths.SWAGGER_UI, ApiPaths.SWAGGER_UI_ALL, ApiPaths.API_DOCS_ALL).permitAll()
                         .requestMatchers(ApiPaths.ADMIN_ALL).hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(rs -> rs.jwt(jwt -> jwt.jwtAuthenticationConverter(roleConverter())));

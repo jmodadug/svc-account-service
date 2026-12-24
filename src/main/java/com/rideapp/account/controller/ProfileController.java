@@ -36,18 +36,17 @@ import java.util.UUID;
 /** The signed-in user's own account. The user id always comes from the access token, never the request. */
 @Slf4j
 @RestController
-@RequestMapping(ApiPaths.ME)
+@RequestMapping(ApiPaths.API_V1)
 public class ProfileController {
 
     private final ProfileService profileService;
 
-    @Autowired
     public ProfileController(ProfileService profileService) {
         this.profileService = profileService;
     }
 
     @Operation(summary = "Get the signed-in user's profile, with driver details if they drive")
-    @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(path = "/profile", produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAnyRole('RIDER', 'DRIVER', 'ADMIN')")
     public UserResponse getProfile(@AuthenticationPrincipal Jwt jwt) {
         log.debug("Profile requested by user {}", jwt.getSubject());

@@ -113,7 +113,7 @@ property's name in capitals replaces it:
 
 Liquibase runs on startup. Changes live in `account-service-db-scripts/src/main/resources/db/changelog`:
 
-- `db.changelog-master.yaml` lists the files in order.
+- `db.changelog-master.xml` lists the files in order.
 - `changes/NNN-description.sql` are SQL files in Liquibase's formatted-SQL style: each table or change is a
   `--changeset rideapp:<id>` with a `--rollback` line.
 

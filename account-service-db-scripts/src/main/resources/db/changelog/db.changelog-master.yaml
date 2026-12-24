@@ -1,6 +1,0 @@
-# Liquibase master changelog for the accounts database. Spring Boot runs it on startup.
-# Add each new file below, in order. Never edit a changeset that has already run: add a new file instead.
-databaseChangeLog:
-  - include:
-      file: changes/001-create-account-tables.sql
-      relativeToChangelogFile: true

@@ -13,7 +13,7 @@ spring:
     hibernate:
       ddl-auto: validate   # Liquibase owns the schema; Hibernate only checks it matches
   liquibase:
-    change-log: classpath:db/changelog/db.changelog-master.yaml   # from account-service-db-scripts
+    change-log: classpath:db/changelog/db.changelog-master.xml   # from account-service-db-scripts
 
 server:
   port: 8081

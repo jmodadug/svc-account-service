@@ -1,6 +1,6 @@
 package com.rideapp.account.service;
 
-import com.rideapp.account.model.dto.TokenPair;
+import com.rideapp.account.model.TokenPair;
 import com.rideapp.account.entity.RiderProfile;
 import com.rideapp.account.entity.User;
 import com.rideapp.account.enums.UserStatus;
@@ -9,9 +9,9 @@ import com.rideapp.account.mapper.ResponseMapper;
 import com.rideapp.account.repository.DriverProfileRepository;
 import com.rideapp.account.repository.RiderProfileRepository;
 import com.rideapp.account.repository.UserRepository;
-import com.rideapp.account.model.response.CodeSentResponse;
-import com.rideapp.account.model.response.LoginResponse;
-import com.rideapp.account.model.response.UserResponse;
+import com.rideapp.account.model.CodeSentResponse;
+import com.rideapp.account.model.LoginResponse;
+import com.rideapp.account.model.UserResponse;
 import com.rideapp.account.util.PhoneNumbers;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

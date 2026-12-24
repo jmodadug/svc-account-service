@@ -1,14 +1,14 @@
 package com.rideapp.account.controller;
 
 import com.rideapp.account.constants.ApiPaths;
-import com.rideapp.account.model.request.ChangePlanRequest;
-import com.rideapp.account.model.request.DriverApplicationRequest;
-import com.rideapp.account.model.request.SavedPlaceRequest;
-import com.rideapp.account.model.request.UpdateProfileRequest;
-import com.rideapp.account.model.request.VehicleRequest;
-import com.rideapp.account.model.response.SavedPlaceResponse;
-import com.rideapp.account.model.response.UserResponse;
-import com.rideapp.account.model.response.VehicleResponse;
+import com.rideapp.account.model.ChangePlanRequest;
+import com.rideapp.account.model.DriverApplicationRequest;
+import com.rideapp.account.model.SavedPlaceRequest;
+import com.rideapp.account.model.UpdateProfileRequest;
+import com.rideapp.account.model.VehicleRequest;
+import com.rideapp.account.model.SavedPlaceResponse;
+import com.rideapp.account.model.UserResponse;
+import com.rideapp.account.model.VehicleResponse;
 import com.rideapp.account.service.ProfileService;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;

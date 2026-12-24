@@ -6,7 +6,7 @@ import com.rideapp.account.entity.OtpCode;
 import com.rideapp.account.exception.ApiException;
 import com.rideapp.account.integration.sms.SmsSender;
 import com.rideapp.account.repository.OtpCodeRepository;
-import com.rideapp.account.model.response.CodeSentResponse;
+import com.rideapp.account.model.CodeSentResponse;
 import com.rideapp.account.util.Hashing;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

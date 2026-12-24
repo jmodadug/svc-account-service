@@ -63,10 +63,7 @@ com.rideapp.account
 ├── repository    Spring Data JPA repositories (the data access layer)
 ├── entity        JPA entities, one per table
 ├── enums         RIDER/DRIVER/ADMIN, plans, statuses, vehicle types
-├── model
-│   ├── request   Request bodies (validated with jakarta.validation)
-│   ├── response  Response bodies returned to the apps
-│   └── dto       Internal data passed between services (e.g. TokenPair)
+├── model         Request bodies (*Request), response bodies (*Response) and internal DTOs (TokenPair)
 ├── mapper        Entity → response conversion
 ├── exception     ApiException + global error handler (problem JSON)
 ├── integration   Outside providers (sms: SmsSender, Twilio later)

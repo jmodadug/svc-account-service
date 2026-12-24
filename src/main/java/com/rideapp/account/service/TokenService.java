@@ -2,7 +2,7 @@ package com.rideapp.account.service;
 
 import com.rideapp.account.config.JwtProperties;
 import com.rideapp.account.constants.AppConstants;
-import com.rideapp.account.model.dto.TokenPair;
+import com.rideapp.account.model.TokenPair;
 import com.rideapp.account.entity.RefreshToken;
 import com.rideapp.account.entity.User;
 import com.rideapp.account.exception.ApiException;

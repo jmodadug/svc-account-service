@@ -4,10 +4,10 @@ import com.rideapp.account.entity.DriverProfile;
 import com.rideapp.account.entity.SavedPlace;
 import com.rideapp.account.entity.User;
 import com.rideapp.account.entity.Vehicle;
-import com.rideapp.account.model.response.DriverResponse;
-import com.rideapp.account.model.response.SavedPlaceResponse;
-import com.rideapp.account.model.response.UserResponse;
-import com.rideapp.account.model.response.VehicleResponse;
+import com.rideapp.account.model.DriverResponse;
+import com.rideapp.account.model.SavedPlaceResponse;
+import com.rideapp.account.model.UserResponse;
+import com.rideapp.account.model.VehicleResponse;
 
 /** Turns entities into API responses. Entities never leave the service layer as-is. */
 public final class ResponseMapper {

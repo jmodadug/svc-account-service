@@ -1,4 +1,4 @@
-package com.rideapp.account.model.request;
+package com.rideapp.account.model;
 
 import com.rideapp.account.enums.DriverPlan;
 import jakarta.validation.constraints.NotNull;

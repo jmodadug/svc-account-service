@@ -1,4 +1,4 @@
-package com.rideapp.account.model.request;
+package com.rideapp.account.model;
 
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;

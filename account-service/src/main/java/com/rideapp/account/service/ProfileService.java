@@ -56,12 +56,14 @@ public class ProfileService {
     @Transactional
     public UserResponse updateProfile(UUID userId, UpdateProfileRequest request) {
         User user = findUser(userId);
-        if (request.name() != null) {
-            String name = request.name().trim().replaceAll("\\s+", " ");
-            if (name.isEmpty()) {
-                throw ApiException.badRequest("Please enter your name");
-            }
-            user.setName(name);
+        if (request.firstName() != null) {
+            user.setFirstName(cleanName(request.firstName(), "first name"));
+        }
+        if (request.lastName() != null) {
+            user.setLastName(cleanName(request.lastName(), "last name"));
+        }
+        if (request.gender() != null) {
+            user.setGender(request.gender());
         }
         if (request.email() != null) {
             String email = request.email().trim().toLowerCase(Locale.ROOT);
@@ -112,7 +114,7 @@ public class ProfileService {
     public UserResponse applyToDrive(UUID userId, DriverPlan plan) {
         User user = findUser(userId);
         if (!user.isProfileComplete()) {
-            throw ApiException.badRequest("Add your name before applying to drive");
+            throw ApiException.badRequest("Add your first and last name before applying to drive");
         }
         if (driverProfileRepository.existsById(userId)) {
             throw ApiException.conflict("You have already applied to drive");
@@ -168,5 +170,14 @@ public class ProfileService {
     private DriverProfile findDriver(UUID userId) {
         return driverProfileRepository.findById(userId)
                 .orElseThrow(() -> ApiException.forbidden("Apply to drive first"));
+    }
+
+    /** Trims and collapses spaces; a name can't be blank once set. */
+    private static String cleanName(String raw, String what) {
+        String name = raw.trim().replaceAll("\\s+", " ");
+        if (name.isEmpty()) {
+            throw ApiException.badRequest("Please enter your " + what);
+        }
+        return name;
     }
 }

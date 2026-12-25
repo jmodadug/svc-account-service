@@ -12,6 +12,10 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate   # Liquibase owns the schema; Hibernate only checks it matches
+  servlet:
+    multipart:
+      max-file-size: 10MB      # driver documents (AppConstants.MAX_DOCUMENT_BYTES)
+      max-request-size: 11MB
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.xml   # from account-service-db-scripts
 
@@ -25,6 +29,9 @@ management:
         include: health,info
 
 app:
+  storage:
+    # Driver documents. A local folder for development; S3 replaces it before launch.
+    local-dir: uploads
   otp:
     ttl: 5m
     resend-wait: 30s
@@ -40,5 +47,8 @@ spring:
     activate:
       on-profile: local
 app:
+  storage:
+    # Driver documents. A local folder for development; S3 replaces it before launch.
+    local-dir: uploads
   otp:
     expose-code: true

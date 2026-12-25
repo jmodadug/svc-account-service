@@ -13,3 +13,6 @@ build/
 bin/
 out/
 !gradle/wrapper/gradle-wrapper.jar
+
+# Driver documents saved by LocalDocumentStorage
+uploads/

@@ -99,6 +99,7 @@ public class AdminService {
             throw ApiException.conflict("This document has expired; ask the driver to upload a current one");
         }
         doc.approve(adminId, Instant.now(clock));
+        log.info("Admin {} approved document {}", adminId, documentId);
         return ResponseMapper.toDocumentResponse(documentRepository.save(doc));
     }
 
@@ -106,6 +107,7 @@ public class AdminService {
         requireAdmin(adminId);
         DriverDocument doc = findCurrentDocument(documentId);
         doc.reject(adminId, reason.trim(), Instant.now(clock));
+        log.info("Admin {} rejected document {}", adminId, documentId);
         return ResponseMapper.toDocumentResponse(documentRepository.save(doc));
     }
 

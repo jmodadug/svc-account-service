@@ -27,6 +27,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -50,7 +51,9 @@ class AccountFlowTest {
 
     @BeforeEach
     void setUp() {
-        mvc = MockMvcBuilders.webAppContextSetup(context).build();
+        mvc = MockMvcBuilders.webAppContextSetup(context)
+                .addFilters(context.getBean(com.rideapp.account.config.RequestLoggingFilter.class))
+                .build();
     }
 
     @Test
@@ -181,6 +184,18 @@ class AccountFlowTest {
     @Test
     void profileEndpointsNeedTheUserIdHeader() throws Exception {
         mvc.perform(get("/v1/profile")).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void everyResponseCarriesARequestId() throws Exception {
+        mvc.perform(get("/actuator/health"))
+                .andExpect(header().exists("X-Request-Id"));
+        // an id sent by the caller (e.g. the API gateway) is kept, so logs of both match
+        mvc.perform(get("/actuator/health").header("X-Request-Id", "gateway-1234-abcd"))
+                .andExpect(header().string("X-Request-Id", "gateway-1234-abcd"));
+        // anything odd is replaced, so it can't inject text into the logs
+        mvc.perform(get("/actuator/health").header("X-Request-Id", "bad id\nfake log line"))
+                .andExpect(header().string("X-Request-Id", not(containsString("fake"))));
     }
 
     @Test

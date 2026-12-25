@@ -24,6 +24,13 @@ spring:
 server:
   port: 8081
 
+logging:
+  pattern:
+    level: "%5p [%X{requestId:-}]"   # every line shows the request id (X-Request-Id)
+  level:
+    com.rideapp: INFO
+  # In real environments set LOGGING_STRUCTURED_FORMAT_CONSOLE=ecs for JSON logs (request id included).
+
 springdoc:
   default-produces-media-type: application/json   # Swagger shows JSON responses (Spring returns JSON by default)
 
@@ -60,6 +67,9 @@ spring:
   config:
     activate:
       on-profile: local
+logging:
+  level:
+    com.rideapp: DEBUG
 app:
   otp:
     expose-code: true

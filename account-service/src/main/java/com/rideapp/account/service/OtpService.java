@@ -1,7 +1,7 @@
 package com.rideapp.account.service;
 
+import lombok.RequiredArgsConstructor;
 import com.rideapp.account.config.OtpProperties;
-import com.rideapp.account.constants.AppConstants;
 import com.rideapp.account.entity.OtpCode;
 import com.rideapp.account.exception.ApiException;
 import com.rideapp.account.integration.sms.SmsSender;
@@ -20,20 +20,13 @@ import java.util.Optional;
  * at most OTP_MAX_CODES_PER_HOUR per phone, and max-attempts wrong guesses per code.
  */
 @Service
+@RequiredArgsConstructor
 public class OtpService {
 
     private final OtpCodeRepository otpCodeRepository;
     private final SmsSender smsSender;
     private final OtpProperties otpProperties;
     private final Clock clock;
-
-    public OtpService(OtpCodeRepository otpCodeRepository, SmsSender smsSender, OtpProperties otpProperties,
-                      Clock clock) {
-        this.otpCodeRepository = otpCodeRepository;
-        this.smsSender = smsSender;
-        this.otpProperties = otpProperties;
-        this.clock = clock;
-    }
 
     public CodeSentResponse sendCode(String phone) {
         Instant now = clock.instant();
@@ -46,11 +39,11 @@ public class OtpService {
             }
         }
         long sentLastHour = otpCodeRepository.countByPhoneAndCreatedAtAfter(phone, now.minus(Duration.ofHours(1)));
-        if (sentLastHour >= AppConstants.OTP_MAX_CODES_PER_HOUR) {
+        if (sentLastHour >= otpProperties.maxCodesPerHour()) {
             throw ApiException.tooManyRequests("Too many codes requested. Please try again in an hour.");
         }
 
-        String code = Hashing.randomDigits(AppConstants.OTP_CODE_DIGITS);
+        String code = Hashing.randomDigits(otpProperties.codeDigits());
         otpCodeRepository.save(OtpCode.builder()
                 .phone(phone)
                 .codeHash(hash(phone, code))

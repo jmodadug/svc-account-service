@@ -16,13 +16,16 @@ spring:
       ddl-auto: validate   # Liquibase owns the schema; Hibernate only checks it matches
   servlet:
     multipart:
-      max-file-size: 10MB      # driver documents (AppConstants.MAX_DOCUMENT_BYTES)
-      max-request-size: 11MB
+      max-file-size: ${app.documents.max-size}   # same limit as driver documents
+      max-request-size: 11MB                     # a little above app.documents.max-size (form fields)
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.xml   # from account-service-db-scripts
 
 server:
   port: 8081
+
+springdoc:
+  default-produces-media-type: application/json   # Swagger shows JSON responses (Spring returns JSON by default)
 
 management:
   endpoints:
@@ -30,18 +33,27 @@ management:
       exposure:
         include: health,info
 
+# All business settings of this service live here (no hard-coded limits in the code).
 app:
-  storage:
-    # Driver documents. A local folder for development; S3 replaces it before launch.
-    local-dir: uploads
   otp:
+    code-digits: 6
     ttl: 5m
     resend-wait: 30s
-    max-attempts: 5
+    max-attempts: 5            # wrong tries per code
+    max-codes-per-hour: 5      # per phone number
     # DEV ONLY: return the code in the API response because no SMS is sent yet.
     expose-code: false
     # Extra secret mixed into stored code hashes.
     pepper: local-dev-only-pepper
+  profile:
+    max-saved-places: 10
+    oldest-vehicle-age-years: 15
+  documents:
+    max-size: 10MB
+    content-types: [image/jpeg, image/png, application/pdf]   # licence, insurance, registration
+    photo-content-types: [image/jpeg, image/png]              # vehicle and profile photos
+    # Where files are kept. A local folder for development; S3 replaces it before launch.
+    local-dir: uploads
 
 ---
 spring:
@@ -49,8 +61,5 @@ spring:
     activate:
       on-profile: local
 app:
-  storage:
-    # Driver documents. A local folder for development; S3 replaces it before launch.
-    local-dir: uploads
   otp:
     expose-code: true

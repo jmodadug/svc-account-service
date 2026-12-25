@@ -1,5 +1,6 @@
 package com.rideapp.account.service;
 
+import lombok.RequiredArgsConstructor;
 import com.rideapp.account.entity.DriverDocument;
 import com.rideapp.account.entity.DriverProfile;
 import com.rideapp.account.entity.User;
@@ -36,6 +37,7 @@ import java.util.stream.Collectors;
 /** Admin web: review driver applications and documents, suspend users. Every method checks the caller is ADMIN. */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class AdminService {
 
     private final UserRepository userRepository;
@@ -44,17 +46,6 @@ public class AdminService {
     private final VehicleRepository vehicleRepository;
     private final DocumentStorage storage;
     private final Clock clock;
-
-    public AdminService(UserRepository userRepository, DriverProfileRepository driverProfileRepository,
-                        DriverDocumentRepository documentRepository, VehicleRepository vehicleRepository,
-                        DocumentStorage storage, Clock clock) {
-        this.userRepository = userRepository;
-        this.driverProfileRepository = driverProfileRepository;
-        this.documentRepository = documentRepository;
-        this.vehicleRepository = vehicleRepository;
-        this.storage = storage;
-        this.clock = clock;
-    }
 
     // ------------------------------------------------------------------ driver applications
 

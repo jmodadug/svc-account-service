@@ -1,5 +1,6 @@
 package com.rideapp.account.controller;
 
+import lombok.RequiredArgsConstructor;
 import com.rideapp.account.constants.ApiPaths;
 import com.rideapp.account.enums.ApprovalStatus;
 import com.rideapp.account.enums.UserStatus;
@@ -12,7 +13,6 @@ import com.rideapp.account.service.AdminService;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import org.springframework.core.io.Resource;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -31,14 +31,11 @@ import java.util.UUID;
  * Until auth is integrated, X-User-Id must belong to a user with role ADMIN.
  */
 @RestController
-@RequestMapping(path = ApiPaths.ADMIN, produces = MediaType.APPLICATION_JSON_VALUE)
+@RequestMapping(ApiPaths.ADMIN)
+@RequiredArgsConstructor
 public class AdminController {
 
     private final AdminService adminService;
-
-    public AdminController(AdminService adminService) {
-        this.adminService = adminService;
-    }
 
     @Operation(summary = "List driver applications",
             description = "Filter by status (default PENDING). Oldest first, with how many documents wait for review.")
@@ -75,7 +72,7 @@ public class AdminController {
     }
 
     @Operation(summary = "View a driver's document file")
-    @GetMapping(path = ApiPaths.ADMIN_DOCUMENT_FILE, produces = MediaType.ALL_VALUE)
+    @GetMapping(ApiPaths.ADMIN_DOCUMENT_FILE)
     public ResponseEntity<Resource> downloadDocument(@RequestHeader(ApiPaths.USER_ID_HEADER) UUID adminId,
                                                      @PathVariable("documentId") UUID documentId) {
         return DriverDocumentController.fileResponse(adminService.downloadDocument(adminId, documentId));

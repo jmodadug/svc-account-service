@@ -116,6 +116,9 @@ property's name in capitals replaces it:
 | `app.otp.pepper` | dev-only value | `APP_OTP_PEPPER` (**set a real secret outside local dev**) |
 | `app.otp.expose-code` | false (true with the `local` profile) | `APP_OTP_EXPOSE_CODE` |
 | `server.port` | 8081 | `SERVER_PORT` |
+| `app.otp.*` | code-digits 6, ttl 5m, resend-wait 30s, max-attempts 5, max-codes-per-hour 5 | `APP_OTP_TTL`, ... |
+| `app.profile.*` | max-saved-places 10, oldest-vehicle-age-years 15 | `APP_PROFILE_MAX_SAVED_PLACES`, ... |
+| `app.documents.*` | max-size 10MB, allowed file types, local-dir `uploads` | `APP_DOCUMENTS_MAX_SIZE`, ... |
 
 ## Database
 

@@ -1,12 +1,12 @@
 package com.rideapp.account.util;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import com.rideapp.account.exception.ApiException;
 
 /** US phone numbers only for now. Stored as E.164: +1XXXXXXXXXX. */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)   // static helpers only
 public final class PhoneNumbers {
-
-    private PhoneNumbers() {
-    }
 
     /** Accepts (479) 555-0100, 479-555-0100, +1 479 555 0100 and similar. */
     public static String normalizeUs(String raw) {

@@ -1,5 +1,6 @@
 package com.rideapp.account.controller;
 
+import lombok.RequiredArgsConstructor;
 import com.rideapp.account.constants.ApiPaths;
 import com.rideapp.account.enums.DocumentType;
 import com.rideapp.account.model.DriverDocumentResponse;
@@ -31,14 +32,11 @@ import java.util.UUID;
 
 /** Driver app: upload licence, insurance, registration and photos for review. */
 @RestController
-@RequestMapping(path = ApiPaths.API_V1, produces = MediaType.APPLICATION_JSON_VALUE)
+@RequestMapping(ApiPaths.API_V1)
+@RequiredArgsConstructor
 public class DriverDocumentController {
 
     private final DriverDocumentService documentService;
-
-    public DriverDocumentController(DriverDocumentService documentService) {
-        this.documentService = documentService;
-    }
 
     @Operation(summary = "Upload a driver document",
             description = "Multipart form: type (LICENSE, INSURANCE, REGISTRATION, VEHICLE_PHOTO, PROFILE_PHOTO), "
@@ -62,7 +60,7 @@ public class DriverDocumentController {
     }
 
     @Operation(summary = "Download one of the driver's own documents")
-    @GetMapping(path = ApiPaths.DRIVER_DOCUMENT_FILE, produces = MediaType.ALL_VALUE)
+    @GetMapping(ApiPaths.DRIVER_DOCUMENT_FILE)
     public ResponseEntity<Resource> download(@RequestHeader(ApiPaths.USER_ID_HEADER) UUID userId,
                                              @PathVariable("documentId") UUID documentId) {
         return fileResponse(documentService.download(userId, documentId));

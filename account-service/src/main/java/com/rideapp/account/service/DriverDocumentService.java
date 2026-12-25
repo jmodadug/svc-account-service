@@ -1,6 +1,7 @@
 package com.rideapp.account.service;
 
-import com.rideapp.account.constants.AppConstants;
+import lombok.RequiredArgsConstructor;
+import com.rideapp.account.config.DocumentProperties;
 import com.rideapp.account.entity.DriverDocument;
 import com.rideapp.account.entity.DriverProfile;
 import com.rideapp.account.enums.DocumentStatus;
@@ -26,21 +27,14 @@ import java.util.UUID;
 
 /** Driver side of document uploads: upload, list, download own files. */
 @Service
+@RequiredArgsConstructor
 public class DriverDocumentService {
 
     private final DriverDocumentRepository documentRepository;
     private final DriverProfileRepository driverProfileRepository;
     private final DocumentStorage storage;
+    private final DocumentProperties documentProperties;
     private final Clock clock;
-
-    public DriverDocumentService(DriverDocumentRepository documentRepository,
-                                 DriverProfileRepository driverProfileRepository, DocumentStorage storage,
-                                 Clock clock) {
-        this.documentRepository = documentRepository;
-        this.driverProfileRepository = driverProfileRepository;
-        this.storage = storage;
-        this.clock = clock;
-    }
 
     /**
      * Saves a new document. An earlier upload of the same type that is still pending or was rejected
@@ -97,11 +91,12 @@ public class DriverDocumentService {
         if (file == null || file.isEmpty()) {
             throw ApiException.badRequest("Choose a file to upload");
         }
-        if (file.getSize() > AppConstants.MAX_DOCUMENT_BYTES) {
-            throw ApiException.badRequest("The file is too large (10 MB maximum)");
+        if (file.getSize() > documentProperties.maxSize().toBytes()) {
+            throw ApiException.badRequest("The file is too large (" + documentProperties.maxSize().toMegabytes()
+                    + " MB maximum)");
         }
         var allowed = type == DocumentType.PROFILE_PHOTO || type == DocumentType.VEHICLE_PHOTO
-                ? AppConstants.PHOTO_CONTENT_TYPES : AppConstants.DOCUMENT_CONTENT_TYPES;
+                ? documentProperties.photoContentTypes() : documentProperties.contentTypes();
         if (file.getContentType() == null || !allowed.contains(file.getContentType())) {
             throw ApiException.badRequest(allowed.contains("application/pdf")
                     ? "Upload a JPEG, PNG or PDF file" : "Upload a JPEG or PNG photo");

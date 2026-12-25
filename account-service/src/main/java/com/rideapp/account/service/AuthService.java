@@ -1,5 +1,6 @@
 package com.rideapp.account.service;
 
+import lombok.RequiredArgsConstructor;
 import com.rideapp.account.entity.RiderProfile;
 import com.rideapp.account.entity.User;
 import com.rideapp.account.enums.UserStatus;
@@ -20,21 +21,13 @@ import org.springframework.transaction.annotation.Transactional;
  * New users are created on first verify; the app then asks for their name (newUser = true).
  */
 @Service
+@RequiredArgsConstructor
 public class AuthService {
 
     private final OtpService otpService;
     private final UserRepository userRepository;
     private final RiderProfileRepository riderProfileRepository;
     private final DriverProfileRepository driverProfileRepository;
-
-    public AuthService(OtpService otpService, UserRepository userRepository,
-                       RiderProfileRepository riderProfileRepository,
-                       DriverProfileRepository driverProfileRepository) {
-        this.otpService = otpService;
-        this.userRepository = userRepository;
-        this.riderProfileRepository = riderProfileRepository;
-        this.driverProfileRepository = driverProfileRepository;
-    }
 
     public CodeSentResponse sendCode(String rawPhone) {
         return otpService.sendCode(PhoneNumbers.normalizeUs(rawPhone));

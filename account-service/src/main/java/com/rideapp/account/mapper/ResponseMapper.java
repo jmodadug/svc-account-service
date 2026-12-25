@@ -1,5 +1,7 @@
 package com.rideapp.account.mapper;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import com.rideapp.account.entity.DriverDocument;
 import com.rideapp.account.entity.DriverProfile;
 import com.rideapp.account.entity.SavedPlace;
@@ -12,10 +14,8 @@ import com.rideapp.account.model.UserResponse;
 import com.rideapp.account.model.VehicleResponse;
 
 /** Turns entities into API responses. Entities never leave the service layer as-is. */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)   // static helpers only
 public final class ResponseMapper {
-
-    private ResponseMapper() {
-    }
 
     public static UserResponse toUserResponse(User user, DriverProfile driver) {
         return new UserResponse(user.getId(), user.getPhone(), user.getEmail(), user.getFirstName(),

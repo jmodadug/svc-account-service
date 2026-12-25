@@ -1,5 +1,6 @@
 package com.rideapp.account.controller;
 
+import lombok.RequiredArgsConstructor;
 import com.rideapp.account.constants.ApiPaths;
 import com.rideapp.account.model.ChangePlanRequest;
 import com.rideapp.account.model.DriverApplicationRequest;
@@ -14,7 +15,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -36,14 +36,11 @@ import java.util.UUID;
  */
 @Slf4j
 @RestController
-@RequestMapping(path = ApiPaths.API_V1, produces = MediaType.APPLICATION_JSON_VALUE)
+@RequestMapping(ApiPaths.API_V1)
+@RequiredArgsConstructor
 public class ProfileController {
 
     private final ProfileService profileService;
-
-    public ProfileController(ProfileService profileService) {
-        this.profileService = profileService;
-    }
 
     @Operation(summary = "Get the signed-in user's profile",
             description = "Includes driver details (plan, approval status) if the user has applied to drive.")

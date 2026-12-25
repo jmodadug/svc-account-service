@@ -1,6 +1,7 @@
 package com.rideapp.account.service;
 
-import com.rideapp.account.constants.AppConstants;
+import lombok.RequiredArgsConstructor;
+import com.rideapp.account.config.ProfileProperties;
 import com.rideapp.account.entity.DriverProfile;
 import com.rideapp.account.entity.SavedPlace;
 import com.rideapp.account.entity.User;
@@ -30,23 +31,15 @@ import java.util.UUID;
 
 /** Everything a signed-in user can do to their own account. */
 @Service
+@RequiredArgsConstructor
 public class ProfileService {
 
     private final UserRepository userRepository;
     private final DriverProfileRepository driverProfileRepository;
     private final VehicleRepository vehicleRepository;
     private final SavedPlaceRepository savedPlaceRepository;
+    private final ProfileProperties profileProperties;
     private final Clock clock;
-
-    public ProfileService(UserRepository userRepository, DriverProfileRepository driverProfileRepository,
-                          VehicleRepository vehicleRepository, SavedPlaceRepository savedPlaceRepository,
-                          Clock clock) {
-        this.userRepository = userRepository;
-        this.driverProfileRepository = driverProfileRepository;
-        this.vehicleRepository = vehicleRepository;
-        this.savedPlaceRepository = savedPlaceRepository;
-        this.clock = clock;
-    }
 
     public UserResponse getProfile(UUID userId) {
         return ResponseMapper.toUserResponse(findUser(userId), driverProfileRepository.findById(userId).orElse(null));
@@ -87,8 +80,9 @@ public class ProfileService {
     }
 
     public SavedPlaceResponse addSavedPlace(UUID userId, SavedPlaceRequest request) {
-        if (savedPlaceRepository.countByUserId(userId) >= AppConstants.MAX_SAVED_PLACES) {
-            throw ApiException.badRequest("You can save up to " + AppConstants.MAX_SAVED_PLACES + " places");
+        int max = profileProperties.maxSavedPlaces();
+        if (savedPlaceRepository.countByUserId(userId) >= max) {
+            throw ApiException.badRequest("You can save up to " + max + " places");
         }
         SavedPlace place = SavedPlace.builder()
                 .userId(userId)
@@ -147,7 +141,7 @@ public class ProfileService {
     public VehicleResponse addVehicle(UUID userId, VehicleRequest request) {
         findDriver(userId);
         int thisYear = Year.now(clock).getValue();
-        int oldestYear = thisYear - AppConstants.OLDEST_VEHICLE_AGE_YEARS;
+        int oldestYear = thisYear - profileProperties.oldestVehicleAgeYears();
         if (request.year() < oldestYear || request.year() > thisYear + 1) {
             throw ApiException.badRequest("Vehicle must be from " + oldestYear + " or newer");
         }

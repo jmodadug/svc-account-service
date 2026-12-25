@@ -1,6 +1,9 @@
 package com.rideapp.account.constants;
 
-/** URL paths used by the controllers.  */
+/**
+ * URL paths used by the controllers. One path per resource (a noun); the HTTP method says what happens:
+ * GET reads, POST creates, PUT replaces, PATCH changes some fields, DELETE removes.
+ */
 public final class ApiPaths {
 
     public static final String API_V1 = "/v1";
@@ -13,9 +16,7 @@ public final class ApiPaths {
     public static final String OTP_VERIFY = "/otp/verify";
 
     public static final String PROFILE = "/profile";
-    public static final String PROFILE_UPDATE = "/update/profile";
     public static final String SAVED_PLACES = "/saved-places";
-    public static final String SAVED_PLACES_UPDATE = "/update/saved-places";
     public static final String SAVED_PLACE_BY_ID = "/saved-places/{placeId}";
     public static final String DRIVER = "/driver";
     public static final String DRIVER_PLAN = "/driver/plan";

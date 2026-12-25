@@ -5,6 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -14,7 +15,8 @@ import java.util.UUID;
 /** Rider-only data. One row per user, created at sign-up. */
 @Entity
 @Getter
-@NoArgsConstructor(access = AccessLevel.PROTECTED)   // JPA needs an empty constructor
+@NoArgsConstructor  // JPA needs an empty constructor
+@AllArgsConstructor
 @Table(name = "rider_profiles")
 public class RiderProfile {
 
@@ -28,7 +30,4 @@ public class RiderProfile {
     @Column(name = "trip_count", nullable = false)
     private int tripCount;
 
-    public RiderProfile(UUID userId) {
-        this.userId = userId;
-    }
 }

@@ -11,6 +11,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -19,7 +20,8 @@ import java.util.UUID;
 
 @Entity
 @Getter
-@NoArgsConstructor(access = AccessLevel.PROTECTED)   // JPA needs an empty constructor
+@NoArgsConstructor
+@AllArgsConstructor
 @Table(name = "vehicles")
 public class Vehicle {
 
@@ -55,14 +57,4 @@ public class Vehicle {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
-    public Vehicle(UUID driverId, String make, String model, int year, String color, String plate,
-                   VehicleType vehicleType) {
-        this.driverId = driverId;
-        this.make = make;
-        this.model = model;
-        this.year = year;
-        this.color = color;
-        this.plate = plate;
-        this.vehicleType = vehicleType;
-    }
 }

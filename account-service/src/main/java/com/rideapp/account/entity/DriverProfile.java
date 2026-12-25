@@ -9,10 +9,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -21,7 +18,8 @@ import java.util.UUID;
 /** Driver-only data. Created when a user applies to drive; approved by an admin. */
 @Entity
 @Getter
-@NoArgsConstructor(access = AccessLevel.PROTECTED)   // JPA needs an empty constructor
+@NoArgsConstructor  // JPA needs an empty constructor
+@AllArgsConstructor
 @Table(name = "driver_profiles")
 public class DriverProfile {
 
@@ -47,7 +45,4 @@ public class DriverProfile {
     @Column(name = "approved_at")
     private Instant approvedAt;
 
-    public DriverProfile(UUID userId) {
-        this.userId = userId;
-    }
 }

@@ -12,10 +12,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -23,7 +20,8 @@ import java.util.UUID;
 /** Everyone who signs in: riders, drivers and admins. */
 @Entity
 @Getter
-@NoArgsConstructor(access = AccessLevel.PROTECTED)   // JPA needs an empty constructor
+@NoArgsConstructor
+@AllArgsConstructor
 @Table(name = "users")
 public class User {
 
@@ -57,10 +55,6 @@ public class User {
 
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt = Instant.now();
-
-    public User(String phone) {
-        this.phone = phone;
-    }
 
     @PreUpdate
     void touch() {

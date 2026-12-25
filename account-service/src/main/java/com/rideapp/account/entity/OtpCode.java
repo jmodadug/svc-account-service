@@ -7,6 +7,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -16,7 +17,8 @@ import java.util.UUID;
 /** A one-time login code sent by SMS. Only its hash is stored. */
 @Entity
 @Getter
-@NoArgsConstructor(access = AccessLevel.PROTECTED)   // JPA needs an empty constructor
+@NoArgsConstructor
+@AllArgsConstructor
 @Table(name = "otp_codes")
 public class OtpCode {
 
@@ -41,14 +43,6 @@ public class OtpCode {
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
-
-    public OtpCode(String phone, String codeHash, int attempts, Instant createdAt, Instant expiresAt) {
-        this.phone = phone;
-        this.codeHash = codeHash;
-        this.attemptsLeft = attempts;
-        this.createdAt = createdAt;
-        this.expiresAt = expiresAt;
-    }
 
     public boolean isUsable(Instant now) {
         return !consumed && attemptsLeft > 0 && now.isBefore(expiresAt);

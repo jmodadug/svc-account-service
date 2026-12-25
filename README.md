@@ -2,7 +2,7 @@
 
 Accounts: riders, drivers, admins and driver onboarding.
 
-Java 21 · Spring Boot 4 · Gradle · PostgreSQL · Flyway
+Java 21 · Spring Boot 4 · Gradle · PostgreSQL · Liquibase
 
 ## What it does today
 
@@ -29,8 +29,13 @@ Errors are problem JSON: `{"status":400,"detail":"That code isn't right. 4 tries
 
 ## Run it locally
 
-You need JDK 21 and a running PostgreSQL with an `accounts` database. Gradle comes with the project (`./gradlew`).
-Defaults are `localhost:5432`, user and password `accounts`; set `DB_URL`, `DB_USER`, `DB_PASSWORD` to use your own.
+You need JDK 21 and a running PostgreSQL with a `rideapp` database. Gradle comes with the project (`./gradlew`).
+The app connects to database `rideapp` on `localhost:5432` as user `accounts` / password `accounts` (set in `application.yml`). Create that user once:
+
+```sql
+CREATE ROLE accounts WITH LOGIN PASSWORD 'accounts';
+ALTER DATABASE rideapp OWNER TO accounts;
+```
 
 ```bash
 ./gradlew bootRun --args='--spring.profiles.active=local'   # API on http://localhost:8081
@@ -54,7 +59,7 @@ Tests run against that same database: `cicd/scripts/run-unit-tests.sh`. CI does 
 | Module | Contents |
 |---|---|
 | `account-service-contract` | Request/response records (`model`) and enums, shared with other services |
-| `account-service-db-scripts` | Flyway migrations (`db/migration`) |
+| `account-service-db-scripts` | Liquibase changelogs (`db/changelog`) |
 | `account-service` | The Spring Boot app |
 
 ## Code layout (account-service)
@@ -94,17 +99,27 @@ Pull requests run version → tests → build. Pushes to `main` also push the im
 
 ## Configuration
 
-| Variable | Default | Notes |
+Values live in `application.yml` (local development values). In other environments, an environment variable with the
+property's name in capitals replaces it:
+
+| Property | Local value | Environment variable |
 |---|---|---|
-| `DB_URL`, `DB_USER`, `DB_PASSWORD` | localhost:5432/accounts | |
-| `OTP_PEPPER` | dev-only value | Secret mixed into code hashes |
-| `OTP_EXPOSE_CODE` | false | Dev only: return the code in the response |
-| `PORT` | 8081 | |
+| `spring.datasource.url` / `username` / `password` | `localhost:5432/rideapp`, `accounts` / `accounts` | `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` |
+| `app.otp.pepper` | dev-only value | `APP_OTP_PEPPER` (**set a real secret outside local dev**) |
+| `app.otp.expose-code` | false (true with the `local` profile) | `APP_OTP_EXPOSE_CODE` |
+| `server.port` | 8081 | `SERVER_PORT` |
 
 ## Database
 
-Flyway migrations live in `src/main/resources/db/migration`. Never edit one that has run anywhere;
-add the next `V2__...sql` instead. Hibernate only validates the schema (`ddl-auto: validate`).
+Liquibase runs on startup. Changes live in `account-service-db-scripts/src/main/resources/db/changelog`:
+
+- `db.changelog-master.xml` lists the files in order.
+- `changes/NNN-description.sql` are SQL files in Liquibase's formatted-SQL style: each table or change is a
+  `--changeset rideapp:<id>` with a `--rollback` line.
+
+Never edit a changeset that has run anywhere (Liquibase checks a checksum and stops). Add `changes/002-....sql`
+and include it in the master file. Liquibase records what ran in the `databasechangelog` table.
+Hibernate only validates the schema (`ddl-auto: validate`).
 
 ## Next
 

@@ -22,7 +22,7 @@ jobs:
       postgres:
         image: postgres:17
         env:
-          POSTGRES_DB: accounts
+          POSTGRES_DB: rideapp
           POSTGRES_USER: accounts
           POSTGRES_PASSWORD: accounts
         ports:
@@ -33,10 +33,11 @@ jobs:
           --health-timeout 5s
           --health-retries 10
 
+    # CI's own database login (overrides application.yml, whatever local values it holds)
     env:
-      DB_URL: jdbc:postgresql://localhost:5432/accounts
-      DB_USER: accounts
-      DB_PASSWORD: accounts
+      SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/rideapp
+      SPRING_DATASOURCE_USERNAME: accounts
+      SPRING_DATASOURCE_PASSWORD: accounts
 
     steps:
       - uses: actions/checkout@v4

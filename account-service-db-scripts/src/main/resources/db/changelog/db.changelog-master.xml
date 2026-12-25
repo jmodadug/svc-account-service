@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Liquibase master changelog for the accounts database. Spring Boot runs it on startup.
+  Add each new file below, in order. Never edit a changeset that has already run: add a new file instead.
+-->
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                            http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <include file="changes/001-create-account-tables.sql" relativeToChangelogFile="true"/>
+
+</databaseChangeLog>

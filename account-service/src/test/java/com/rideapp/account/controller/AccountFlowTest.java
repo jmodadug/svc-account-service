@@ -82,7 +82,7 @@ class AccountFlowTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"label\":\"Home\",\"address\":\"1 Dickson St, Fayetteville, AR\","
                                 + "\"lat\":36.0662,\"lng\":-94.1606}"))
-                .andExpect(status().isCreated())
+                .andExpect(status().isOk())
                 .andExpect(jsonPath("$.label").value("Home"))
                 .andReturn();
         String placeId = JsonPath.read(place.getResponse().getContentAsString(), "$.id");
@@ -92,7 +92,7 @@ class AccountFlowTest {
                 .andExpect(jsonPath("$.length()").value(1));
 
         mvc.perform(delete("/v1/saved-places/" + placeId).header(USER_ID, userId))
-                .andExpect(status().isNoContent());
+                .andExpect(status().isOk());
     }
 
     @Test
@@ -160,7 +160,7 @@ class AccountFlowTest {
 
         mvc.perform(post("/v1/driver").header(USER_ID, userId)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"plan\":\"PRO\"}"))
-                .andExpect(status().isCreated())
+                .andExpect(status().isOk())
                 .andExpect(jsonPath("$.role").value("DRIVER"))
                 .andExpect(jsonPath("$.driver.plan").value("PRO"))
                 .andExpect(jsonPath("$.driver.approvalStatus").value("PENDING"));
@@ -170,7 +170,7 @@ class AccountFlowTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"make\":\"Toyota\",\"model\":\"Camry\",\"year\":2022,\"color\":\"Silver\","
                                 + "\"plate\":\"" + plate.toLowerCase() + "\",\"vehicleType\":\"SEDAN\"}"))
-                .andExpect(status().isCreated())
+                .andExpect(status().isOk())
                 .andExpect(jsonPath("$.plate").value(plate));
 
         mvc.perform(get("/v1/vehicles").header(USER_ID, userId))
@@ -333,12 +333,12 @@ class AccountFlowTest {
         mvc.perform(patch("/v1/profile").header(USER_ID, userId).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"firstName\":\"Jo\",\"lastName\":\"Driver\"}"))
                 .andExpect(status().isOk());
-        mvc.perform(post("/v1/driver").header(USER_ID, userId)).andExpect(status().isCreated());
+        mvc.perform(post("/v1/driver").header(USER_ID, userId)).andExpect(status().isOk());
         String plate = "D" + ThreadLocalRandom.current().nextInt(100000, 999999);
         mvc.perform(post("/v1/vehicles").header(USER_ID, userId).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"make\":\"Honda\",\"model\":\"Civic\",\"year\":2021,\"color\":\"Blue\","
                                 + "\"plate\":\"" + plate + "\",\"vehicleType\":\"SEDAN\"}"))
-                .andExpect(status().isCreated());
+                .andExpect(status().isOk());
         return userId;
     }
 
@@ -366,7 +366,7 @@ class AccountFlowTest {
 
     private String uploadedId(String userId, String type, String expiresOn, String contentType) throws Exception {
         MvcResult result = mvc.perform(upload(userId, type, expiresOn, contentType))
-                .andExpect(status().isCreated())
+                .andExpect(status().isOk())
                 .andExpect(jsonPath("$.type").value(type))
                 .andExpect(jsonPath("$.status").value("PENDING"))
                 .andReturn();

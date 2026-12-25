@@ -13,7 +13,9 @@ public final class ApiPaths {
     public static final String OTP_VERIFY = "/otp/verify";
 
     public static final String PROFILE = "/profile";
+    public static final String PROFILE_UPDATE = "/update/profile";
     public static final String SAVED_PLACES = "/saved-places";
+    public static final String SAVED_PLACES_UPDATE = "/update/saved-places";
     public static final String SAVED_PLACE_BY_ID = "/saved-places/{placeId}";
     public static final String DRIVER = "/driver";
     public static final String DRIVER_PLAN = "/driver/plan";

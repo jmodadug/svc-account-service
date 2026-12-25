@@ -23,6 +23,7 @@ import java.util.UUID;
 /** Driver-only data. Created when a user applies to drive; approved by an admin. */
 @Entity
 @Getter
+@Setter
 @Builder
 @NoArgsConstructor(access = AccessLevel.PROTECTED)   // JPA needs an empty constructor; the app uses builder()
 @AllArgsConstructor(access = AccessLevel.PRIVATE)    // used only by the builder

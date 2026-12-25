@@ -26,6 +26,7 @@ import java.util.UUID;
 /** Everyone who signs in: riders, drivers and admins. */
 @Entity
 @Getter
+@Setter
 @Builder
 @NoArgsConstructor(access = AccessLevel.PROTECTED)   // JPA needs an empty constructor; the app uses builder()
 @AllArgsConstructor(access = AccessLevel.PRIVATE)    // used only by the builder

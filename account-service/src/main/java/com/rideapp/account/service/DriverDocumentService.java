@@ -1,5 +1,6 @@
 package com.rideapp.account.service;
 
+import lombok.extern.slf4j.Slf4j;
 import lombok.RequiredArgsConstructor;
 import com.rideapp.account.config.DocumentProperties;
 import com.rideapp.account.entity.DriverDocument;
@@ -26,6 +27,7 @@ import java.util.List;
 import java.util.UUID;
 
 /** Driver side of document uploads: upload, list, download own files. */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class DriverDocumentService {
@@ -68,6 +70,7 @@ public class DriverDocumentService {
                 .expiresOn(type.expires() ? expiresOn : null)
                 .build());
         driver.backToPending();
+        log.info("Driver {} uploaded {} document {} ({} bytes)", driverId, type, doc.getId(), file.getSize());
         return ResponseMapper.toDocumentResponse(doc);
     }
 

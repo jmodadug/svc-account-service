@@ -1,5 +1,6 @@
 package com.rideapp.account.service;
 
+import lombok.extern.slf4j.Slf4j;
 import lombok.RequiredArgsConstructor;
 import com.rideapp.account.entity.RiderProfile;
 import com.rideapp.account.entity.User;
@@ -20,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
  * Phone login. Same flow for new and returning users: send code → verify code → user.
  * New users are created on first verify; the app then asks for their name (newUser = true).
  */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AuthService {
@@ -41,9 +43,11 @@ public class AuthService {
         User user = userRepository.findByPhone(phone).orElseGet(() -> {
             User created = userRepository.save(User.builder().phone(phone).build());
             riderProfileRepository.save(RiderProfile.builder().userId(created.getId()).build());
+            log.info("New user {} signed up", created.getId());
             return created;
         });
         ensureActive(user);
+        log.info("User {} logged in", user.getId());
         return login(user);
     }
 
@@ -55,6 +59,7 @@ public class AuthService {
 
     private static void ensureActive(User user) {
         if (user.getStatus() != UserStatus.ACTIVE) {
+            log.warn("Login blocked for user {} (status {})", user.getId(), user.getStatus());
             throw ApiException.forbidden("This account is not active. Please contact support.");
         }
     }

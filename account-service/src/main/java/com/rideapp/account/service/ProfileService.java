@@ -1,5 +1,6 @@
 package com.rideapp.account.service;
 
+import lombok.extern.slf4j.Slf4j;
 import lombok.RequiredArgsConstructor;
 import com.rideapp.account.config.ProfileProperties;
 import com.rideapp.account.entity.DriverProfile;
@@ -30,6 +31,7 @@ import java.util.Locale;
 import java.util.UUID;
 
 /** Everything a signed-in user can do to their own account. */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ProfileService {
@@ -67,6 +69,7 @@ public class ProfileService {
                 user.setEmail(email);
             }
         }
+        log.info("User {} updated profile fields {}", userId, changedFields(request));
         return ResponseMapper.toUserResponse(userRepository.save(user),
                 driverProfileRepository.findById(userId).orElse(null));
     }
@@ -91,7 +94,9 @@ public class ProfileService {
                 .lat(request.lat())
                 .lng(request.lng())
                 .build();
-        return ResponseMapper.toSavedPlaceResponse(savedPlaceRepository.save(place));
+        SavedPlace saved = savedPlaceRepository.save(place);
+        log.info("User {} saved place {}", userId, saved.getId());
+        return ResponseMapper.toSavedPlaceResponse(saved);
     }
 
     public void deleteSavedPlace(UUID userId, UUID placeId) {
@@ -99,6 +104,7 @@ public class ProfileService {
                 .filter(p -> p.getUserId().equals(userId))
                 .orElseThrow(() -> ApiException.notFound("Saved place"));
         savedPlaceRepository.delete(place);
+        log.info("User {} deleted saved place {}", userId, placeId);
     }
 
     // ------------------------------------------------------------------ driving
@@ -118,6 +124,7 @@ public class ProfileService {
             profile.setPlan(plan);
         }
         driverProfileRepository.save(profile);
+        log.info("User {} applied to drive (plan {})", userId, profile.getPlan());
         if (user.getRole() == UserRole.RIDER) {
             user.setRole(UserRole.DRIVER);
             userRepository.save(user);
@@ -128,6 +135,7 @@ public class ProfileService {
     public UserResponse changePlan(UUID userId, DriverPlan plan) {
         DriverProfile profile = findDriver(userId);
         profile.setPlan(plan);
+        log.info("Driver {} changed plan to {}", userId, plan);
         return ResponseMapper.toUserResponse(findUser(userId), driverProfileRepository.save(profile));
     }
 
@@ -158,7 +166,9 @@ public class ProfileService {
                 .plate(plate)
                 .vehicleType(request.vehicleType())
                 .build();
-        return ResponseMapper.toVehicleResponse(vehicleRepository.save(vehicle));
+        Vehicle saved = vehicleRepository.save(vehicle);
+        log.info("Driver {} added vehicle {}", userId, saved.getId());
+        return ResponseMapper.toVehicleResponse(saved);
     }
 
     private User findUser(UUID userId) {
@@ -177,5 +187,15 @@ public class ProfileService {
             throw ApiException.badRequest("Please enter your " + what);
         }
         return name;
+    }
+
+    /** Names of the fields sent (never their values), for the log. */
+    private static List<String> changedFields(UpdateProfileRequest request) {
+        List<String> fields = new java.util.ArrayList<>();
+        if (request.firstName() != null) fields.add("firstName");
+        if (request.lastName() != null) fields.add("lastName");
+        if (request.email() != null) fields.add("email");
+        if (request.gender() != null) fields.add("gender");
+        return fields;
     }
 }

@@ -15,6 +15,9 @@ public final class ApiPaths {
     /** TEMPORARY until auth is integrated: the signed-in user's id, sent by the app after login. */
     public static final String USER_ID_HEADER = "X-User-Id";
 
+    /** Ties log lines of one request together; sent back on every response. */
+    public static final String REQUEST_ID_HEADER = "X-Request-Id";
+
     public static final String AUTH = API_V1 + "/auth";
     public static final String OTP_SEND = "/otp/send";
     public static final String OTP_VERIFY = "/otp/verify";

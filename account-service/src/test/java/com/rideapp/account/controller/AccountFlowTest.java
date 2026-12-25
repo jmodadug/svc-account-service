@@ -5,16 +5,23 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import com.rideapp.account.entity.User;
+import com.rideapp.account.enums.UserRole;
+import com.rideapp.account.repository.UserRepository;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
+import java.time.LocalDate;
+import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -32,6 +39,9 @@ class AccountFlowTest {
 
     @Autowired
     WebApplicationContext context;
+
+    @Autowired
+    UserRepository userRepository;
 
     MockMvc mvc;
 
@@ -56,9 +66,12 @@ class AccountFlowTest {
 
         mvc.perform(patch("/v1/profile").header(USER_ID, userId)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"name\":\"  Maya   Chen \",\"email\":\"Maya." + phone.substring(2) + "@Example.com\"}"))
+                        .content("{\"firstName\":\"  Maya \",\"lastName\":\" Chen  Li \",\"gender\":\"FEMALE\","
+                                + "\"email\":\"Maya." + phone.substring(2) + "@Example.com\"}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.name").value("Maya Chen"))
+                .andExpect(jsonPath("$.firstName").value("Maya"))
+                .andExpect(jsonPath("$.lastName").value("Chen Li"))
+                .andExpect(jsonPath("$.gender").value("FEMALE"))
                 .andExpect(jsonPath("$.email").value("maya." + phone.substring(2) + "@example.com"))
                 .andExpect(jsonPath("$.profileComplete").value(true));
 
@@ -84,15 +97,24 @@ class AccountFlowTest {
         String phone = randomPhone();
         String userId = login(phone, sendCode(phone));
         mvc.perform(patch("/v1/profile").header(USER_ID, userId)
-                        .contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Sam\"}"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"firstName\":\"Sam\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.profileComplete").value(false));   // last name still missing
+        mvc.perform(patch("/v1/profile").header(USER_ID, userId)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"lastName\":\"Ortiz\"}"))
                 .andExpect(status().isOk());
-
 
         mvc.perform(get("/v1/profile").header(USER_ID, userId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.phone").value(phone))
-                .andExpect(jsonPath("$.name").value("Sam"))
+                .andExpect(jsonPath("$.firstName").value("Sam"))
+                .andExpect(jsonPath("$.lastName").value("Ortiz"))
+                .andExpect(jsonPath("$.gender").doesNotExist())   // optional, never sent
                 .andExpect(jsonPath("$.profileComplete").value(true));
+
+        mvc.perform(patch("/v1/profile").header(USER_ID, userId)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"gender\":\"ROBOT\"}"))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
@@ -128,7 +150,7 @@ class AccountFlowTest {
         mvc.perform(post("/v1/driver").header(USER_ID, userId))
                 .andExpect(status().isBadRequest());
         mvc.perform(patch("/v1/profile").header(USER_ID, userId)
-                        .contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Alex Rivera\"}"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"firstName\":\"Alex\",\"lastName\":\"Rivera\"}"))
                 .andExpect(status().isOk());
 
         mvc.perform(post("/v1/driver").header(USER_ID, userId)
@@ -183,6 +205,167 @@ class AccountFlowTest {
                         .content("{\"phone\":\"" + phone + "\",\"code\":\"" + code + "\"}"))
                 .andExpect(status().isOk())
                 .andReturn();
+    }
+
+    // ------------------------------------------------------------------ driver documents + admin review
+
+    @Test
+    void driverUploadsDocumentsAndAdminApproves() throws Exception {
+        String driverId = newDriverWithVehicle();
+        String adminId = newAdmin();
+
+        // Licence without expiry date, or a PDF as profile photo, is refused.
+        mvc.perform(upload(driverId, "LICENSE", null, "image/jpeg")).andExpect(status().isBadRequest());
+        mvc.perform(upload(driverId, "PROFILE_PHOTO", null, "application/pdf")).andExpect(status().isBadRequest());
+        mvc.perform(upload(driverId, "INSURANCE", LocalDate.now().minusDays(1).toString(), "application/pdf"))
+                .andExpect(status().isBadRequest());
+
+        String expiry = LocalDate.now().plusYears(1).toString();
+        String licenseId = uploadedId(driverId, "LICENSE", expiry, "image/jpeg");
+        uploadedId(driverId, "INSURANCE", expiry, "application/pdf");
+        uploadedId(driverId, "REGISTRATION", expiry, "image/png");
+        uploadedId(driverId, "VEHICLE_PHOTO", null, "image/jpeg");
+        uploadedId(driverId, "PROFILE_PHOTO", null, "image/png");
+
+        mvc.perform(get("/v1/driver/documents").header(USER_ID, driverId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(5))
+                .andExpect(jsonPath("$[0].status").value("PENDING"));
+
+        // The driver and the admin can both open the file.
+        mvc.perform(get("/v1/driver/documents/" + licenseId + "/file").header(USER_ID, driverId))
+                .andExpect(status().isOk());
+        mvc.perform(get("/v1/admin/documents/" + licenseId + "/file").header(USER_ID, adminId))
+                .andExpect(status().isOk());
+
+        // Too early to approve the driver: documents are still pending.
+        mvc.perform(post("/v1/admin/drivers/" + driverId + "/approve").header(USER_ID, adminId))
+                .andExpect(status().isConflict());
+
+        mvc.perform(get("/v1/admin/drivers").header(USER_ID, adminId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.driverId == '" + driverId + "')].documentsWaitingForReview").value(5));
+
+        MvcResult detail = mvc.perform(get("/v1/admin/drivers/" + driverId).header(USER_ID, adminId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.readyToApprove").value(false))
+                .andExpect(jsonPath("$.vehicles.length()").value(1))
+                .andReturn();
+        java.util.List<String> docIds = JsonPath.read(detail.getResponse().getContentAsString(), "$.documents[*].id");
+        for (String docId : docIds) {
+            mvc.perform(post("/v1/admin/documents/" + docId + "/approve").header(USER_ID, adminId))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.status").value("APPROVED"));
+        }
+
+        mvc.perform(post("/v1/admin/drivers/" + driverId + "/approve").header(USER_ID, adminId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.readyToApprove").value(true))
+                .andExpect(jsonPath("$.user.driver.approvalStatus").value("APPROVED"));
+    }
+
+    @Test
+    void rejectedDocumentCanBeUploadedAgain() throws Exception {
+        String driverId = newDriverWithVehicle();
+        String adminId = newAdmin();
+        String expiry = LocalDate.now().plusYears(1).toString();
+        String first = uploadedId(driverId, "LICENSE", expiry, "image/jpeg");
+
+        mvc.perform(post("/v1/admin/documents/" + first + "/reject").header(USER_ID, adminId)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"reason\":\"Photo is blurry\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("REJECTED"))
+                .andExpect(jsonPath("$.rejectionReason").value("Photo is blurry"));
+
+        uploadedId(driverId, "LICENSE", expiry, "image/jpeg");
+        mvc.perform(get("/v1/driver/documents").header(USER_ID, driverId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))          // the rejected one was replaced
+                .andExpect(jsonPath("$[0].status").value("PENDING"));
+
+        // The replaced upload can't be reviewed any more.
+        mvc.perform(post("/v1/admin/documents/" + first + "/approve").header(USER_ID, adminId))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void adminEndpointsNeedAnAdmin() throws Exception {
+        String driverId = newDriverWithVehicle();
+        mvc.perform(get("/v1/admin/drivers").header(USER_ID, driverId)).andExpect(status().isForbidden());
+        mvc.perform(post("/v1/admin/users/" + driverId + "/suspend").header(USER_ID, driverId))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/v1/admin/drivers").header(USER_ID, UUID.randomUUID().toString()))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void adminSuspendsAndReinstatesAUser() throws Exception {
+        String phone = randomPhone();
+        String userId = login(phone, sendCode(phone));
+        String adminId = newAdmin();
+
+        mvc.perform(post("/v1/admin/users/" + userId + "/suspend").header(USER_ID, adminId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("SUSPENDED"));
+        mvc.perform(post("/v1/admin/users/" + adminId + "/suspend").header(USER_ID, adminId))
+                .andExpect(status().isBadRequest());   // not yourself
+        mvc.perform(post("/v1/admin/users/" + userId + "/reinstate").header(USER_ID, adminId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("ACTIVE"));
+    }
+
+    @Test
+    void ridersCannotUploadDriverDocuments() throws Exception {
+        String phone = randomPhone();
+        String userId = login(phone, sendCode(phone));
+        mvc.perform(upload(userId, "PROFILE_PHOTO", null, "image/png")).andExpect(status().isForbidden());
+    }
+
+    /** A signed-up user who applied to drive and added a car. */
+    private String newDriverWithVehicle() throws Exception {
+        String phone = randomPhone();
+        String userId = login(phone, sendCode(phone));
+        mvc.perform(patch("/v1/profile").header(USER_ID, userId).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"firstName\":\"Jo\",\"lastName\":\"Driver\"}"))
+                .andExpect(status().isOk());
+        mvc.perform(post("/v1/driver").header(USER_ID, userId)).andExpect(status().isCreated());
+        String plate = "D" + ThreadLocalRandom.current().nextInt(100000, 999999);
+        mvc.perform(post("/v1/vehicles").header(USER_ID, userId).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"make\":\"Honda\",\"model\":\"Civic\",\"year\":2021,\"color\":\"Blue\","
+                                + "\"plate\":\"" + plate + "\",\"vehicleType\":\"SEDAN\"}"))
+                .andExpect(status().isCreated());
+        return userId;
+    }
+
+    /** Admins are made by hand for now (see README); the test does the same through the repository. */
+    private String newAdmin() throws Exception {
+        String phone = randomPhone();
+        String adminId = login(phone, sendCode(phone));
+        User admin = userRepository.findById(UUID.fromString(adminId)).orElseThrow();
+        admin.setRole(UserRole.ADMIN);
+        userRepository.save(admin);
+        return adminId;
+    }
+
+    private org.springframework.test.web.servlet.RequestBuilder upload(String userId, String type, String expiresOn,
+                                                                     String contentType) {
+        var request = multipart("/v1/driver/documents")
+                .file(new MockMultipartFile("file", type.toLowerCase() + ".bin", contentType, new byte[]{1, 2, 3}))
+                .param("type", type)
+                .header(USER_ID, userId);
+        if (expiresOn != null) {
+            request.param("expiresOn", expiresOn);
+        }
+        return request;
+    }
+
+    private String uploadedId(String userId, String type, String expiresOn, String contentType) throws Exception {
+        MvcResult result = mvc.perform(upload(userId, type, expiresOn, contentType))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.type").value(type))
+                .andExpect(jsonPath("$.status").value("PENDING"))
+                .andReturn();
+        return JsonPath.read(result.getResponse().getContentAsString(), "$.id");
     }
 
     /** Logs in and returns the user id. */

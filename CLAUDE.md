@@ -35,5 +35,7 @@ cicd/scripts/run-unit-tests.sh                              # all tests (needs t
 - Errors: throw `ApiException`; `GlobalExceptionHandler` turns it into problem JSON.
 - Every endpoint gets `@Operation(summary = ...)`. Until auth is back, take the user id with `@RequestHeader(ApiPaths.USER_ID_HEADER) UUID userId`.
 - After adding or changing a dependency, run `./gradlew resolveAndLockAll --write-locks` and commit the changed `gradle.lockfile`s.
+- Driver document files go through `integration/storage/DocumentStorage` (local folder now, S3 later); never store files in the database.
+- Admin endpoints call `AdminService.requireAdmin` first.
 - Never commit secrets (`.env*` is ignored).
 - Add or update tests in `AccountFlowTest` (MockMvc against real Postgres) for every endpoint change.

@@ -47,7 +47,39 @@ public class DriverProfile {
     @Column(name = "approved_at")
     private Instant approvedAt;
 
+    @Column(name = "applied_at", nullable = false, updatable = false)
+    private Instant appliedAt = Instant.now();
+
+    /** Admin who approved or rejected the application. */
+    @Column(name = "reviewed_by")
+    private UUID reviewedBy;
+
+    @Column(name = "rejection_reason", length = 300)
+    private String rejectionReason;
+
     public DriverProfile(UUID userId) {
         this.userId = userId;
+    }
+
+    public void approve(UUID adminId, Instant now) {
+        approvalStatus = ApprovalStatus.APPROVED;
+        approvedAt = now;
+        reviewedBy = adminId;
+        rejectionReason = null;
+    }
+
+    public void reject(UUID adminId, String reason) {
+        approvalStatus = ApprovalStatus.REJECTED;
+        approvedAt = null;
+        reviewedBy = adminId;
+        rejectionReason = reason;
+    }
+
+    /** A rejected driver who uploads a new document goes back into the review queue. */
+    public void backToPending() {
+        if (approvalStatus == ApprovalStatus.REJECTED) {
+            approvalStatus = ApprovalStatus.PENDING;
+            rejectionReason = null;
+        }
     }
 }

@@ -1,5 +1,6 @@
 package com.rideapp.account.entity;
 
+import com.rideapp.account.enums.Gender;
 import com.rideapp.account.enums.UserRole;
 import com.rideapp.account.enums.UserStatus;
 
@@ -38,9 +39,19 @@ public class User {
     @Setter
     private String email;
 
-    @Column(length = 80)
+    @Column(name = "first_name", length = 40)
     @Setter
-    private String name;
+    private String firstName;
+
+    @Column(name = "last_name", length = 40)
+    @Setter
+    private String lastName;
+
+    /** Optional. */
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    @Setter
+    private Gender gender;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
@@ -67,8 +78,12 @@ public class User {
         updatedAt = Instant.now();
     }
 
-    /** True once the rider has told us their name (sign-up finished). */
+    /** True once the user has told us their first and last name (sign-up finished). */
     public boolean isProfileComplete() {
-        return name != null && !name.isBlank();
+        return firstName != null && !firstName.isBlank() && lastName != null && !lastName.isBlank();
+    }
+
+    public boolean isAdmin() {
+        return role == UserRole.ADMIN;
     }
 }

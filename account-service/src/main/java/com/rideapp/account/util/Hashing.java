@@ -1,5 +1,7 @@
 package com.rideapp.account.util;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -8,11 +10,9 @@ import java.util.Base64;
 import java.util.HexFormat;
 
 /** Small helpers for storing secrets (codes, tokens) as hashes instead of plain text. */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)   // static helpers only
 public final class Hashing {
     private static final SecureRandom RANDOM = new SecureRandom();
-
-    private Hashing() {
-    }
 
     public static String sha256Hex(String value) {
         try {

@@ -2,7 +2,10 @@ package com.rideapp.account.model;
 
 import java.util.UUID;
 
-/** The signed-in user as the apps see them. driver is null for riders who never applied to drive. */
-public record UserResponse(UUID id, String phone, String email, String name, String role, String status,
-                           boolean profileComplete, DriverResponse driver) {
+/**
+ * A user as the apps see them. profileComplete = first and last name are set.
+ * driver is null for users who never applied to drive.
+ */
+public record UserResponse(UUID id, String phone, String email, String firstName, String lastName, String gender,
+                           String role, String status, boolean profileComplete, DriverResponse driver) {
 }

@@ -1,6 +1,7 @@
 package com.rideapp.account.service;
 
-import com.rideapp.account.constants.AppConstants;
+import lombok.RequiredArgsConstructor;
+import com.rideapp.account.config.ProfileProperties;
 import com.rideapp.account.entity.DriverProfile;
 import com.rideapp.account.entity.SavedPlace;
 import com.rideapp.account.entity.User;
@@ -30,38 +31,30 @@ import java.util.UUID;
 
 /** Everything a signed-in user can do to their own account. */
 @Service
+@RequiredArgsConstructor
 public class ProfileService {
 
     private final UserRepository userRepository;
     private final DriverProfileRepository driverProfileRepository;
     private final VehicleRepository vehicleRepository;
     private final SavedPlaceRepository savedPlaceRepository;
+    private final ProfileProperties profileProperties;
     private final Clock clock;
 
-    public ProfileService(UserRepository userRepository, DriverProfileRepository driverProfileRepository,
-                          VehicleRepository vehicleRepository, SavedPlaceRepository savedPlaceRepository,
-                          Clock clock) {
-        this.userRepository = userRepository;
-        this.driverProfileRepository = driverProfileRepository;
-        this.vehicleRepository = vehicleRepository;
-        this.savedPlaceRepository = savedPlaceRepository;
-        this.clock = clock;
-    }
-
-    @Transactional(readOnly = true)
     public UserResponse getProfile(UUID userId) {
         return ResponseMapper.toUserResponse(findUser(userId), driverProfileRepository.findById(userId).orElse(null));
     }
 
-    @Transactional
     public UserResponse updateProfile(UUID userId, UpdateProfileRequest request) {
         User user = findUser(userId);
-        if (request.name() != null) {
-            String name = request.name().trim().replaceAll("\\s+", " ");
-            if (name.isEmpty()) {
-                throw ApiException.badRequest("Please enter your name");
-            }
-            user.setName(name);
+        if (request.firstName() != null) {
+            user.setFirstName(cleanName(request.firstName(), "first name"));
+        }
+        if (request.lastName() != null) {
+            user.setLastName(cleanName(request.lastName(), "last name"));
+        }
+        if (request.gender() != null) {
+            user.setGender(request.gender());
         }
         if (request.email() != null) {
             String email = request.email().trim().toLowerCase(Locale.ROOT);
@@ -80,24 +73,27 @@ public class ProfileService {
 
     // ------------------------------------------------------------------ saved places
 
-    @Transactional(readOnly = true)
     public List<SavedPlaceResponse> getSavedPlaces(UUID userId) {
         return savedPlaceRepository.findByUserIdOrderByCreatedAtAsc(userId).stream()
                 .map(ResponseMapper::toSavedPlaceResponse)
                 .toList();
     }
 
-    @Transactional
     public SavedPlaceResponse addSavedPlace(UUID userId, SavedPlaceRequest request) {
-        if (savedPlaceRepository.countByUserId(userId) >= AppConstants.MAX_SAVED_PLACES) {
-            throw ApiException.badRequest("You can save up to " + AppConstants.MAX_SAVED_PLACES + " places");
+        int max = profileProperties.maxSavedPlaces();
+        if (savedPlaceRepository.countByUserId(userId) >= max) {
+            throw ApiException.badRequest("You can save up to " + max + " places");
         }
-        SavedPlace place = new SavedPlace(userId, request.label().trim(), request.address().trim(), request.lat(),
-                request.lng());
+        SavedPlace place = SavedPlace.builder()
+                .userId(userId)
+                .label(request.label().trim())
+                .address(request.address().trim())
+                .lat(request.lat())
+                .lng(request.lng())
+                .build();
         return ResponseMapper.toSavedPlaceResponse(savedPlaceRepository.save(place));
     }
 
-    @Transactional
     public void deleteSavedPlace(UUID userId, UUID placeId) {
         SavedPlace place = savedPlaceRepository.findById(placeId)
                 .filter(p -> p.getUserId().equals(userId))
@@ -112,12 +108,12 @@ public class ProfileService {
     public UserResponse applyToDrive(UUID userId, DriverPlan plan) {
         User user = findUser(userId);
         if (!user.isProfileComplete()) {
-            throw ApiException.badRequest("Add your name before applying to drive");
+            throw ApiException.badRequest("Add your first and last name before applying to drive");
         }
         if (driverProfileRepository.existsById(userId)) {
             throw ApiException.conflict("You have already applied to drive");
         }
-        DriverProfile profile = new DriverProfile(userId);
+        DriverProfile profile = DriverProfile.builder().userId(userId).build();
         if (plan != null) {
             profile.setPlan(plan);
         }
@@ -129,14 +125,12 @@ public class ProfileService {
         return ResponseMapper.toUserResponse(user, profile);
     }
 
-    @Transactional
     public UserResponse changePlan(UUID userId, DriverPlan plan) {
         DriverProfile profile = findDriver(userId);
         profile.setPlan(plan);
         return ResponseMapper.toUserResponse(findUser(userId), driverProfileRepository.save(profile));
     }
 
-    @Transactional(readOnly = true)
     public List<VehicleResponse> getVehicles(UUID userId) {
         findDriver(userId);
         return vehicleRepository.findByDriverIdOrderByCreatedAtDesc(userId).stream()
@@ -144,11 +138,10 @@ public class ProfileService {
                 .toList();
     }
 
-    @Transactional
     public VehicleResponse addVehicle(UUID userId, VehicleRequest request) {
         findDriver(userId);
         int thisYear = Year.now(clock).getValue();
-        int oldestYear = thisYear - AppConstants.OLDEST_VEHICLE_AGE_YEARS;
+        int oldestYear = thisYear - profileProperties.oldestVehicleAgeYears();
         if (request.year() < oldestYear || request.year() > thisYear + 1) {
             throw ApiException.badRequest("Vehicle must be from " + oldestYear + " or newer");
         }
@@ -156,8 +149,15 @@ public class ProfileService {
         if (vehicleRepository.existsByPlate(plate)) {
             throw ApiException.conflict("A vehicle with that plate is already registered");
         }
-        Vehicle vehicle = new Vehicle(userId, request.make().trim(), request.model().trim(), request.year(),
-                request.color().trim(), plate, request.vehicleType());
+        Vehicle vehicle = Vehicle.builder()
+                .driverId(userId)
+                .make(request.make().trim())
+                .model(request.model().trim())
+                .year(request.year())
+                .color(request.color().trim())
+                .plate(plate)
+                .vehicleType(request.vehicleType())
+                .build();
         return ResponseMapper.toVehicleResponse(vehicleRepository.save(vehicle));
     }
 
@@ -168,5 +168,14 @@ public class ProfileService {
     private DriverProfile findDriver(UUID userId) {
         return driverProfileRepository.findById(userId)
                 .orElseThrow(() -> ApiException.forbidden("Apply to drive first"));
+    }
+
+    /** Trims and collapses spaces; a name can't be blank once set. */
+    private static String cleanName(String raw, String what) {
+        String name = raw.trim().replaceAll("\\s+", " ");
+        if (name.isEmpty()) {
+            throw ApiException.badRequest("Please enter your " + what);
+        }
+        return name;
     }
 }

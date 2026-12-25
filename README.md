@@ -13,11 +13,19 @@ Java 21 · Spring Boot 4 · Gradle · PostgreSQL · Liquibase
 | `POST /v1/auth/otp/send` | open | Text a 6-digit login code to a US phone number |
 | `POST /v1/auth/otp/verify` | open | Check the code → the user. Creates the account on first login (`newUser: true`) |
 | `GET /v1/profile` | `X-User-Id` | The signed-in user, with driver info if they drive |
-| `PATCH /v1/profile` | `X-User-Id` | Set name (finishes sign-up) and/or email |
+| `PATCH /v1/profile` | `X-User-Id` | Set first and last name (finishes sign-up), email, optional gender |
 | `GET/POST /v1/saved-places`, `DELETE …/{id}` | `X-User-Id` | Home, Work and other shortcuts (max 10) |
 | `POST /v1/driver` | `X-User-Id` | Apply to drive (`{"plan":"PRO"}` or COMMISSION) |
 | `PUT /v1/driver/plan` | `X-User-Id` | Switch plan |
 | `GET/POST /v1/vehicles` | `X-User-Id` | A driver's cars |
+| `POST /v1/driver/documents` | `X-User-Id` | Upload a document (multipart: `type`, `file`, `expiresOn`) |
+| `GET /v1/driver/documents`, `GET …/{id}/file` | `X-User-Id` | The driver's current documents and their review status |
+| `GET /v1/admin/drivers?status=PENDING` | admin | Driver applications waiting for review |
+| `GET /v1/admin/drivers/{id}` | admin | One driver: profile, vehicles, documents, what blocks approval |
+| `POST /v1/admin/documents/{id}/approve` · `/reject` | admin | Review one document (reject needs `{"reason": "..."}`) |
+| `GET /v1/admin/documents/{id}/file` | admin | Open a document |
+| `POST /v1/admin/drivers/{id}/approve` · `/reject` | admin | Approve (only when everything is in order) or reject a driver |
+| `POST /v1/admin/users/{id}/suspend` · `/reinstate` | admin | Block or unblock a user |
 | `GET /actuator/health` | open | Health check |
 
 Errors are problem JSON: `{"status":400,"detail":"That code isn't right. 4 tries left."}`
@@ -108,6 +116,9 @@ property's name in capitals replaces it:
 | `app.otp.pepper` | dev-only value | `APP_OTP_PEPPER` (**set a real secret outside local dev**) |
 | `app.otp.expose-code` | false (true with the `local` profile) | `APP_OTP_EXPOSE_CODE` |
 | `server.port` | 8081 | `SERVER_PORT` |
+| `app.otp.*` | code-digits 6, ttl 5m, resend-wait 30s, max-attempts 5, max-codes-per-hour 5 | `APP_OTP_TTL`, ... |
+| `app.profile.*` | max-saved-places 10, oldest-vehicle-age-years 15 | `APP_PROFILE_MAX_SAVED_PLACES`, ... |
+| `app.documents.*` | max-size 10MB, allowed file types, local-dir `uploads` | `APP_DOCUMENTS_MAX_SIZE`, ... |
 
 ## Database
 
@@ -121,9 +132,30 @@ Never edit a changeset that has run anywhere (Liquibase checks a checksum and st
 and include it in the master file. Liquibase records what ran in the `databasechangelog` table.
 Hibernate only validates the schema (`ddl-auto: validate`).
 
+### Driver sign-up and approval
+
+1. Rider account (phone + code, first and last name) → `POST /v1/driver` → driver profile **PENDING**.
+2. Add a vehicle and upload 5 documents: `LICENSE`, `INSURANCE`, `REGISTRATION` (each with `expiresOn`),
+   `VEHICLE_PHOTO` (plate visible) and `PROFILE_PHOTO`. Files: JPEG, PNG or PDF (photos JPEG/PNG), 10 MB max.
+   A new upload of the same type replaces the old one.
+3. An admin approves or rejects each document, then approves the driver. Approval is refused (409) until every
+   document is approved and current and a vehicle exists. A rejected driver who uploads again goes back to PENDING.
+
+Files are saved in the `uploads/` folder (`app.storage.local-dir`) for now; S3 replaces it before launch.
+
+### Making an admin (for now)
+
+Until auth and an admin sign-up exist, log in once with the admin's phone, then in the database:
+
+```sql
+UPDATE users SET role = 'ADMIN' WHERE phone = '+14795550123';
+```
+
+Admin endpoints check that the `X-User-Id` user has role ADMIN; anyone else gets 403.
+
 ## Next
 
-- Driver documents upload + admin approval (tables already exist)
 - Background checks (Checkr)
 - Real SMS (Twilio Verify)
-- Admin endpoints (search, suspend)
+- S3 for document files
+- Auth back in (lib-auth)

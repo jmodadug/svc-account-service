@@ -1,5 +1,6 @@
 package com.rideapp.account.controller;
 
+import lombok.RequiredArgsConstructor;
 import com.rideapp.account.constants.ApiPaths;
 import com.rideapp.account.model.SendCodeRequest;
 import com.rideapp.account.model.VerifyCodeRequest;
@@ -8,7 +9,6 @@ import com.rideapp.account.model.LoginResponse;
 import com.rideapp.account.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
-import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -16,14 +16,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 /** Logging in with a phone code. */
 @RestController
-@RequestMapping(path = ApiPaths.AUTH, produces = MediaType.APPLICATION_JSON_VALUE)
+@RequestMapping(ApiPaths.AUTH)
+@RequiredArgsConstructor
 public class AuthController {
 
     private final AuthService authService;
-
-    public AuthController(AuthService authService) {
-        this.authService = authService;
-    }
 
     @Operation(summary = "Step 1: send a login code",
             description = "Texts a 6-digit code to the phone (US numbers). A new code can be asked for after 30 seconds.")

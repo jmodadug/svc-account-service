@@ -14,7 +14,6 @@ import com.rideapp.account.service.ProfileService;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -24,7 +23,6 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -64,26 +62,23 @@ public class ProfileController {
         return profileService.getSavedPlaces(userId);
     }
 
-    @Operation(summary = "Save a place", description = "Adds a place (e.g. Home, Work) to the user's saved places. Returns 201.")
+    @Operation(summary = "Save a place", description = "Adds a place (e.g. Home, Work) to the user's saved places.")
     @PostMapping(ApiPaths.SAVED_PLACES)
-    @ResponseStatus(HttpStatus.CREATED)
     public SavedPlaceResponse addSavedPlace(@RequestHeader(ApiPaths.USER_ID_HEADER) UUID userId,
                                             @Valid @RequestBody SavedPlaceRequest request) {
         return profileService.addSavedPlace(userId, request);
     }
 
-    @Operation(summary = "Delete a saved place", description = "Only the user's own places can be deleted. Returns 204 with no body.")
+    @Operation(summary = "Delete a saved place", description = "Only the user's own places can be deleted.")
     @DeleteMapping(ApiPaths.SAVED_PLACE_BY_ID)
-    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteSavedPlace(@RequestHeader(ApiPaths.USER_ID_HEADER) UUID userId,
                                  @PathVariable("placeId") UUID placeId) {
         profileService.deleteSavedPlace(userId, placeId);
     }
 
     @Operation(summary = "Apply to become a driver",
-            description = "Creates a driver profile waiting for approval. Plan defaults to COMMISSION if not sent. Returns 201.")
+            description = "Creates a driver profile waiting for approval. Plan defaults to COMMISSION if not sent.")
     @PostMapping(ApiPaths.DRIVER)
-    @ResponseStatus(HttpStatus.CREATED)
     public UserResponse applyToDrive(@RequestHeader(ApiPaths.USER_ID_HEADER) UUID userId,
                                      @RequestBody(required = false) DriverApplicationRequest request) {
         return profileService.applyToDrive(userId, request == null ? null : request.plan());
@@ -102,9 +97,8 @@ public class ProfileController {
         return profileService.getVehicles(userId);
     }
 
-    @Operation(summary = "Add a vehicle", description = "Make, model, year, plate and ride type. Waits for approval. Returns 201.")
+    @Operation(summary = "Add a vehicle", description = "Make, model, year, plate and ride type. Waits for approval.")
     @PostMapping(ApiPaths.VEHICLES)
-    @ResponseStatus(HttpStatus.CREATED)
     public VehicleResponse addVehicle(@RequestHeader(ApiPaths.USER_ID_HEADER) UUID userId,
                                       @Valid @RequestBody VehicleRequest request) {
         return profileService.addVehicle(userId, request);

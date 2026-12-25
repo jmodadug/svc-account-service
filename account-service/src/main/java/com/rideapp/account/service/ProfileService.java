@@ -48,12 +48,10 @@ public class ProfileService {
         this.clock = clock;
     }
 
-    @Transactional(readOnly = true)
     public UserResponse getProfile(UUID userId) {
         return ResponseMapper.toUserResponse(findUser(userId), driverProfileRepository.findById(userId).orElse(null));
     }
 
-    @Transactional
     public UserResponse updateProfile(UUID userId, UpdateProfileRequest request) {
         User user = findUser(userId);
         if (request.firstName() != null) {
@@ -82,24 +80,26 @@ public class ProfileService {
 
     // ------------------------------------------------------------------ saved places
 
-    @Transactional(readOnly = true)
     public List<SavedPlaceResponse> getSavedPlaces(UUID userId) {
         return savedPlaceRepository.findByUserIdOrderByCreatedAtAsc(userId).stream()
                 .map(ResponseMapper::toSavedPlaceResponse)
                 .toList();
     }
 
-    @Transactional
     public SavedPlaceResponse addSavedPlace(UUID userId, SavedPlaceRequest request) {
         if (savedPlaceRepository.countByUserId(userId) >= AppConstants.MAX_SAVED_PLACES) {
             throw ApiException.badRequest("You can save up to " + AppConstants.MAX_SAVED_PLACES + " places");
         }
-        SavedPlace place = new SavedPlace(userId, request.label().trim(), request.address().trim(), request.lat(),
-                request.lng());
+        SavedPlace place = SavedPlace.builder()
+                .userId(userId)
+                .label(request.label().trim())
+                .address(request.address().trim())
+                .lat(request.lat())
+                .lng(request.lng())
+                .build();
         return ResponseMapper.toSavedPlaceResponse(savedPlaceRepository.save(place));
     }
 
-    @Transactional
     public void deleteSavedPlace(UUID userId, UUID placeId) {
         SavedPlace place = savedPlaceRepository.findById(placeId)
                 .filter(p -> p.getUserId().equals(userId))
@@ -119,7 +119,7 @@ public class ProfileService {
         if (driverProfileRepository.existsById(userId)) {
             throw ApiException.conflict("You have already applied to drive");
         }
-        DriverProfile profile = new DriverProfile(userId);
+        DriverProfile profile = DriverProfile.builder().userId(userId).build();
         if (plan != null) {
             profile.setPlan(plan);
         }
@@ -131,14 +131,12 @@ public class ProfileService {
         return ResponseMapper.toUserResponse(user, profile);
     }
 
-    @Transactional
     public UserResponse changePlan(UUID userId, DriverPlan plan) {
         DriverProfile profile = findDriver(userId);
         profile.setPlan(plan);
         return ResponseMapper.toUserResponse(findUser(userId), driverProfileRepository.save(profile));
     }
 
-    @Transactional(readOnly = true)
     public List<VehicleResponse> getVehicles(UUID userId) {
         findDriver(userId);
         return vehicleRepository.findByDriverIdOrderByCreatedAtDesc(userId).stream()
@@ -146,7 +144,6 @@ public class ProfileService {
                 .toList();
     }
 
-    @Transactional
     public VehicleResponse addVehicle(UUID userId, VehicleRequest request) {
         findDriver(userId);
         int thisYear = Year.now(clock).getValue();
@@ -158,8 +155,15 @@ public class ProfileService {
         if (vehicleRepository.existsByPlate(plate)) {
             throw ApiException.conflict("A vehicle with that plate is already registered");
         }
-        Vehicle vehicle = new Vehicle(userId, request.make().trim(), request.model().trim(), request.year(),
-                request.color().trim(), plate, request.vehicleType());
+        Vehicle vehicle = Vehicle.builder()
+                .driverId(userId)
+                .make(request.make().trim())
+                .model(request.model().trim())
+                .year(request.year())
+                .color(request.color().trim())
+                .plate(plate)
+                .vehicleType(request.vehicleType())
+                .build();
         return ResponseMapper.toVehicleResponse(vehicleRepository.save(vehicle));
     }
 

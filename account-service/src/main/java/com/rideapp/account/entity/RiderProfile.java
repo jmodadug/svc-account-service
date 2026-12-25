@@ -6,6 +6,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -15,8 +16,9 @@ import java.util.UUID;
 /** Rider-only data. One row per user, created at sign-up. */
 @Entity
 @Getter
-@NoArgsConstructor  // JPA needs an empty constructor
-@AllArgsConstructor
+@Builder
+@NoArgsConstructor(access = AccessLevel.PROTECTED)   // JPA needs an empty constructor; the app uses builder()
+@AllArgsConstructor(access = AccessLevel.PRIVATE)    // used only by the builder
 @Table(name = "rider_profiles")
 public class RiderProfile {
 

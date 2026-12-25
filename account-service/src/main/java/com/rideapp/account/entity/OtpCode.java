@@ -8,6 +8,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -17,8 +18,9 @@ import java.util.UUID;
 /** A one-time login code sent by SMS. Only its hash is stored. */
 @Entity
 @Getter
-@NoArgsConstructor
-@AllArgsConstructor
+@Builder
+@NoArgsConstructor(access = AccessLevel.PROTECTED)   // JPA needs an empty constructor; the app uses builder()
+@AllArgsConstructor(access = AccessLevel.PRIVATE)    // used only by the builder
 @Table(name = "otp_codes")
 public class OtpCode {
 

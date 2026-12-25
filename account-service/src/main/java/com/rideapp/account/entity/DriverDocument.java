@@ -12,6 +12,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -22,7 +24,9 @@ import java.util.UUID;
 /** A file a driver uploaded (licence, insurance, photos) and its review result. */
 @Entity
 @Getter
-@NoArgsConstructor(access = AccessLevel.PROTECTED)   // JPA needs an empty constructor
+@Builder
+@NoArgsConstructor(access = AccessLevel.PROTECTED)   // JPA needs an empty constructor; the app uses builder()
+@AllArgsConstructor(access = AccessLevel.PRIVATE)    // used only by the builder
 @Table(name = "driver_documents")
 public class DriverDocument {
 
@@ -52,6 +56,7 @@ public class DriverDocument {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
+    @Builder.Default
     private DocumentStatus status = DocumentStatus.PENDING;
 
     @Column(name = "expires_at", updatable = false)
@@ -67,18 +72,9 @@ public class DriverDocument {
     private String rejectionReason;
 
     @Column(name = "created_at", nullable = false, updatable = false)
+    @Builder.Default
     private Instant createdAt = Instant.now();
 
-    public DriverDocument(UUID driverId, DocumentType type, String storageKey, String fileName, String contentType,
-                          long sizeBytes, LocalDate expiresOn) {
-        this.driverId = driverId;
-        this.type = type;
-        this.storageKey = storageKey;
-        this.fileName = fileName;
-        this.contentType = contentType;
-        this.sizeBytes = sizeBytes;
-        this.expiresOn = expiresOn;
-    }
 
     public void approve(UUID adminId, Instant now) {
         status = DocumentStatus.APPROVED;

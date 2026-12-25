@@ -8,6 +8,8 @@ spring:
     url: jdbc:postgresql://localhost:5432/rideapp
     username: jayakrishnamodadugu
     password: jayakrishnamodadugu
+  jackson:
+    default-property-inclusion: non_null   # leave empty fields out of JSON responses (e.g. gender, driver)
   jpa:
     open-in-view: false
     hibernate:

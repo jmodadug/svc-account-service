@@ -64,13 +64,19 @@ public class DriverDocumentService {
                         EnumSet.of(DocumentStatus.PENDING, DocumentStatus.REJECTED, DocumentStatus.APPROVED))
                 .forEach(DriverDocument::replace);
 
-        DriverDocument doc = documentRepository.save(new DriverDocument(driverId, type, storageKey,
-                originalName(file), file.getContentType(), file.getSize(), type.expires() ? expiresOn : null));
+        DriverDocument doc = documentRepository.save(DriverDocument.builder()
+                .driverId(driverId)
+                .type(type)
+                .storageKey(storageKey)
+                .fileName(originalName(file))
+                .contentType(file.getContentType())
+                .sizeBytes(file.getSize())
+                .expiresOn(type.expires() ? expiresOn : null)
+                .build());
         driver.backToPending();
         return ResponseMapper.toDocumentResponse(doc);
     }
 
-    @Transactional(readOnly = true)
     public List<DriverDocumentResponse> list(UUID driverId) {
         if (!driverProfileRepository.existsById(driverId)) {
             throw ApiException.forbidden("Apply to drive first");
@@ -80,7 +86,6 @@ public class DriverDocumentService {
     }
 
     /** The driver's own file. */
-    @Transactional(readOnly = true)
     public StoredFile download(UUID driverId, UUID documentId) {
         DriverDocument doc = documentRepository.findById(documentId)
                 .filter(d -> d.getDriverId().equals(driverId))

@@ -22,7 +22,6 @@ import com.rideapp.account.repository.VehicleRepository;
 import com.rideapp.account.service.DriverDocumentService.StoredFile;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -59,7 +58,6 @@ public class AdminService {
 
     // ------------------------------------------------------------------ driver applications
 
-    @Transactional(readOnly = true)
     public List<AdminDriverSummaryResponse> listDrivers(UUID adminId, ApprovalStatus status) {
         requireAdmin(adminId);
         List<DriverProfile> drivers = driverProfileRepository.findByApprovalStatusOrderByAppliedAtAsc(status);
@@ -73,14 +71,12 @@ public class AdminService {
         }).toList();
     }
 
-    @Transactional(readOnly = true)
     public AdminDriverDetailResponse getDriver(UUID adminId, UUID driverId) {
         requireAdmin(adminId);
         return detail(findDriver(driverId));
     }
 
     /** Approves only when every required document is approved and current, and a vehicle is added. */
-    @Transactional
     public AdminDriverDetailResponse approveDriver(UUID adminId, UUID driverId) {
         requireAdmin(adminId);
         DriverProfile driver = findDriver(driverId);
@@ -89,22 +85,22 @@ public class AdminService {
             throw ApiException.conflict("Not ready to approve: " + String.join("; ", missing));
         }
         driver.approve(adminId, Instant.now(clock));
+        driverProfileRepository.save(driver);
         log.info("Admin {} approved driver {}", adminId, driverId);
         return detail(driver);
     }
 
-    @Transactional
     public AdminDriverDetailResponse rejectDriver(UUID adminId, UUID driverId, String reason) {
         requireAdmin(adminId);
         DriverProfile driver = findDriver(driverId);
         driver.reject(adminId, reason.trim());
+        driverProfileRepository.save(driver);
         log.info("Admin {} rejected driver {}", adminId, driverId);
         return detail(driver);
     }
 
     // ------------------------------------------------------------------ documents
 
-    @Transactional
     public DriverDocumentResponse approveDocument(UUID adminId, UUID documentId) {
         requireAdmin(adminId);
         DriverDocument doc = findCurrentDocument(documentId);
@@ -112,18 +108,16 @@ public class AdminService {
             throw ApiException.conflict("This document has expired; ask the driver to upload a current one");
         }
         doc.approve(adminId, Instant.now(clock));
-        return ResponseMapper.toDocumentResponse(doc);
+        return ResponseMapper.toDocumentResponse(documentRepository.save(doc));
     }
 
-    @Transactional
     public DriverDocumentResponse rejectDocument(UUID adminId, UUID documentId, String reason) {
         requireAdmin(adminId);
         DriverDocument doc = findCurrentDocument(documentId);
         doc.reject(adminId, reason.trim(), Instant.now(clock));
-        return ResponseMapper.toDocumentResponse(doc);
+        return ResponseMapper.toDocumentResponse(documentRepository.save(doc));
     }
 
-    @Transactional(readOnly = true)
     public StoredFile downloadDocument(UUID adminId, UUID documentId) {
         requireAdmin(adminId);
         DriverDocument doc = documentRepository.findById(documentId)
@@ -133,7 +127,6 @@ public class AdminService {
 
     // ------------------------------------------------------------------ users
 
-    @Transactional
     public UserResponse setUserStatus(UUID adminId, UUID userId, UserStatus status) {
         requireAdmin(adminId);
         if (adminId.equals(userId)) {
@@ -144,6 +137,7 @@ public class AdminService {
             throw ApiException.conflict("This account was deleted");
         }
         user.setStatus(status);
+        userRepository.save(user);
         log.info("Admin {} set user {} to {}", adminId, userId, status);
         return ResponseMapper.toUserResponse(user, driverProfileRepository.findById(userId).orElse(null));
     }

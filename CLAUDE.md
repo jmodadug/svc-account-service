@@ -28,8 +28,11 @@ cicd/scripts/run-unit-tests.sh                              # all tests (needs t
 ## Rules
 - Work on branch `feature-intial-code-setup` unless told otherwise; open a PR to `main` (CI runs on PRs).
 - Controllers are thin: validate, call a service, return a model. They never touch repositories or entities.
-- Services hold the logic and transactions (`@Transactional`, `readOnly = true` for reads) and never return entities; map with `ResponseMapper`.
-- Request/response classes are Java records in `model`; entities are classes with Lombok `@Getter`, `@NoArgsConstructor(access = PROTECTED)`, and `@Setter` only on fields that may change.
+- Services hold the logic and never return entities; map with `ResponseMapper`.
+- Request/response classes are Java records in `model` (records already have `toString`; override it to mask secrets such as login codes). Null fields are left out of JSON (`spring.jackson.default-property-inclusion: non_null`).
+- Entities are classes with Lombok `@Getter`, `@Builder` (+ `@Builder.Default` for fields with a default), `@NoArgsConstructor(access = PROTECTED)`, `@AllArgsConstructor(access = PRIVATE)`, and `@Setter` only on fields that may change. Create them with `X.builder()...build()`. No `@Data`/`@ToString` on entities.
+- `@Transactional` only where one method writes to more than one table (or must keep a write when it throws). Single-table methods call `repository.save(...)` explicitly instead.
+- Logging: `@Slf4j`, never `LoggerFactory`.
 - Paths live in `constants/ApiPaths`; business limits in `constants/AppConstants`; settings in `application.yml` as plain local values (other environments override them with env vars like `SPRING_DATASOURCE_PASSWORD`). Never put a real password in it: the repo is public.
 - Schema changes: add `changes/NNN-description.sql` (formatted SQL, `--changeset rideapp:NNN-...` with `--rollback`) and include it in `db.changelog-master.xml`. Never edit a changeset that has already run.
 - Errors: throw `ApiException`; `GlobalExceptionHandler` turns it into problem JSON.

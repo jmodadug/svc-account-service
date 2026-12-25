@@ -46,8 +46,8 @@ public class AuthService {
         otpService.verifyCode(phone, code);
 
         User user = userRepository.findByPhone(phone).orElseGet(() -> {
-            User created = userRepository.save(new User(phone));
-            riderProfileRepository.save(new RiderProfile(created.getId()));
+            User created = userRepository.save(User.builder().phone(phone).build());
+            riderProfileRepository.save(RiderProfile.builder().userId(created.getId()).build());
             return created;
         });
         ensureActive(user);

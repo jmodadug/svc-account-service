@@ -24,6 +24,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -109,8 +112,10 @@ class AccountFlowTest {
                 .andExpect(jsonPath("$.phone").value(phone))
                 .andExpect(jsonPath("$.firstName").value("Sam"))
                 .andExpect(jsonPath("$.lastName").value("Ortiz"))
-                .andExpect(jsonPath("$.gender").doesNotExist())   // optional, never sent
-                .andExpect(jsonPath("$.profileComplete").value(true));
+                .andExpect(jsonPath("$.profileComplete").value(true))
+                // empty fields are left out of the JSON, not sent as null
+                .andExpect(content().string(not(containsString("\"gender\""))))
+                .andExpect(content().string(not(containsString("\"driver\""))));
 
         mvc.perform(patch("/v1/profile").header(USER_ID, userId)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"gender\":\"ROBOT\"}"))

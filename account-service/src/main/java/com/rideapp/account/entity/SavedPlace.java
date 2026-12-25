@@ -8,6 +8,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -17,8 +18,9 @@ import java.util.UUID;
 /** A rider's shortcut such as Home or Work. */
 @Entity
 @Getter
-@NoArgsConstructor
-@AllArgsConstructor
+@Builder
+@NoArgsConstructor(access = AccessLevel.PROTECTED)   // JPA needs an empty constructor; the app uses builder()
+@AllArgsConstructor(access = AccessLevel.PRIVATE)    // used only by the builder
 @Table(name = "saved_places")
 public class SavedPlace {
 
@@ -42,6 +44,7 @@ public class SavedPlace {
     private double lng;
 
     @Column(name = "created_at", nullable = false, updatable = false)
+    @Builder.Default
     private Instant createdAt = Instant.now();
     
 }

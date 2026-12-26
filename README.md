@@ -143,6 +143,18 @@ Hibernate only validates the schema (`ddl-auto: validate`).
 
 Files are saved in the `uploads/` folder (`app.storage.local-dir`) for now; S3 replaces it before launch.
 
+### Database schema
+
+The service keeps its tables in its own schema, **`accounts`**, inside the shared `rideapp` database
+(`app.database.schema`). It creates the schema on startup, and Liquibase keeps its history there too.
+Other services get their own schema (`trips`, `payments`, ...). If you ran the service before this change,
+your old tables are still in `public` and can be dropped.
+
+### Calling other services
+
+Use `ServiceClientFactory.create(baseUrl)`: 2 s connect / 5 s read timeouts, the request id passed on,
+one log line per call, and up to 3 tries for GET calls only (`app.http-client`).
+
 ### Making an admin (for now)
 
 Until auth and an admin sign-up exist, log in once with the admin's phone, then in the database:

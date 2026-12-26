@@ -9,6 +9,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -29,6 +30,10 @@ import java.util.UUID;
 @AllArgsConstructor(access = AccessLevel.PRIVATE)    // used only by the builder
 @Table(name = "driver_profiles")
 public class DriverProfile {
+
+    /** Optimistic locking: saving a stale copy of this row fails with 409 instead of overwriting. */
+    @Version
+    private Long version;
 
     @Id
     @Column(name = "user_id")

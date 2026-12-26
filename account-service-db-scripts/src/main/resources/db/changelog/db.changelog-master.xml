@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Liquibase master changelog for the accounts database. Spring Boot runs it on startup.
+  Liquibase master changelog for the account service. Spring Boot runs it on startup, inside the
+  service's own schema (app.database.schema = accounts), where Liquibase also keeps its history tables.
   Add each new file below, in order. Never edit a changeset that has already run: add a new file instead.
 -->
 <databaseChangeLog
@@ -11,5 +12,6 @@
 
     <include file="changes/001-create-account-tables.sql" relativeToChangelogFile="true"/>
     <include file="changes/002-names-gender-documents-review.sql" relativeToChangelogFile="true"/>
+    <include file="changes/003-optimistic-locking.sql" relativeToChangelogFile="true"/>
 
 </databaseChangeLog>

@@ -1,6 +1,7 @@
 package com.rideapp.account.service;
 
 import lombok.RequiredArgsConstructor;
+import com.rideapp.account.config.PagingProperties;
 import com.rideapp.account.entity.DriverDocument;
 import com.rideapp.account.entity.DriverProfile;
 import com.rideapp.account.entity.User;
@@ -15,6 +16,7 @@ import com.rideapp.account.mapper.ResponseMapper;
 import com.rideapp.account.model.AdminDriverDetailResponse;
 import com.rideapp.account.model.AdminDriverSummaryResponse;
 import com.rideapp.account.model.DriverDocumentResponse;
+import com.rideapp.account.model.PageResponse;
 import com.rideapp.account.model.UserResponse;
 import com.rideapp.account.repository.DriverDocumentRepository;
 import com.rideapp.account.repository.DriverProfileRepository;
@@ -22,6 +24,9 @@ import com.rideapp.account.repository.UserRepository;
 import com.rideapp.account.repository.VehicleRepository;
 import com.rideapp.account.service.DriverDocumentService.StoredFile;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
@@ -45,21 +50,27 @@ public class AdminService {
     private final DriverDocumentRepository documentRepository;
     private final VehicleRepository vehicleRepository;
     private final DocumentStorage storage;
+    private final PagingProperties pagingProperties;
     private final Clock clock;
 
     // ------------------------------------------------------------------ driver applications
 
-    public List<AdminDriverSummaryResponse> listDrivers(UUID adminId, ApprovalStatus status) {
+    public PageResponse<AdminDriverSummaryResponse> listDrivers(UUID adminId, ApprovalStatus status, Integer page,
+                                                                Integer size) {
         requireAdmin(adminId);
-        List<DriverProfile> drivers = driverProfileRepository.findByApprovalStatusOrderByAppliedAtAsc(status);
+        Page<DriverProfile> result = driverProfileRepository.findByApprovalStatus(status,
+                pageRequest(page, size, Sort.by("appliedAt").ascending()));
+        List<DriverProfile> drivers = result.getContent();
         Map<UUID, User> users = userRepository.findAllById(drivers.stream().map(DriverProfile::getUserId).toList())
                 .stream().collect(Collectors.toMap(User::getId, Function.identity()));
-        return drivers.stream().map(d -> {
+        List<AdminDriverSummaryResponse> rows = drivers.stream().map(d -> {
             User u = users.get(d.getUserId());
             return new AdminDriverSummaryResponse(d.getUserId(), u.getFirstName(), u.getLastName(), u.getPhone(),
                     d.getPlan().name(), d.getApprovalStatus().name(), d.getAppliedAt(),
                     documentRepository.countByDriverIdAndStatus(d.getUserId(), DocumentStatus.PENDING));
         }).toList();
+        return new PageResponse<>(rows, result.getNumber(), result.getSize(), result.getTotalElements(),
+                result.getTotalPages());
     }
 
     public AdminDriverDetailResponse getDriver(UUID adminId, UUID driverId) {
@@ -136,6 +147,16 @@ public class AdminService {
     }
 
     // ------------------------------------------------------------------ helpers
+
+    /** page from 0; size defaults to app.paging.default-size and is capped at app.paging.max-size. */
+    private PageRequest pageRequest(Integer page, Integer size, Sort sort) {
+        int p = page == null ? 0 : page;
+        int s = size == null ? pagingProperties.defaultSize() : size;
+        if (p < 0 || s < 1) {
+            throw ApiException.badRequest("page must be 0 or more and size 1 or more");
+        }
+        return PageRequest.of(p, Math.min(s, pagingProperties.maxSize()), sort);
+    }
 
     /** TEMPORARY until auth is integrated: the caller's role comes from the database, by the X-User-Id header. */
     private void requireAdmin(UUID adminId) {

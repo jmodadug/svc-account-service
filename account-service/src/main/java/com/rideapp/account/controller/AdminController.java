@@ -7,6 +7,7 @@ import com.rideapp.account.enums.UserStatus;
 import com.rideapp.account.model.AdminDriverDetailResponse;
 import com.rideapp.account.model.AdminDriverSummaryResponse;
 import com.rideapp.account.model.DriverDocumentResponse;
+import com.rideapp.account.model.PageResponse;
 import com.rideapp.account.model.RejectRequest;
 import com.rideapp.account.model.UserResponse;
 import com.rideapp.account.service.AdminService;
@@ -23,7 +24,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
 import java.util.UUID;
 
 /**
@@ -38,12 +38,15 @@ public class AdminController {
     private final AdminService adminService;
 
     @Operation(summary = "List driver applications",
-            description = "Filter by status (default PENDING). Oldest first, with how many documents wait for review.")
+            description = "Filter by status (default PENDING). Oldest first, with how many documents wait for review. "
+                    + "Paged: page from 0, size default 20 (max 100).")
     @GetMapping(ApiPaths.ADMIN_DRIVERS)
-    public List<AdminDriverSummaryResponse> listDrivers(@RequestHeader(ApiPaths.USER_ID_HEADER) UUID adminId,
-                                                        @RequestParam(value = "status", defaultValue = "PENDING")
-                                                        ApprovalStatus status) {
-        return adminService.listDrivers(adminId, status);
+    public PageResponse<AdminDriverSummaryResponse> listDrivers(
+            @RequestHeader(ApiPaths.USER_ID_HEADER) UUID adminId,
+            @RequestParam(value = "status", defaultValue = "PENDING") ApprovalStatus status,
+            @RequestParam(value = "page", required = false) Integer page,
+            @RequestParam(value = "size", required = false) Integer size) {
+        return adminService.listDrivers(adminId, status, page, size);
     }
 
     @Operation(summary = "Review one driver",

@@ -24,6 +24,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -407,5 +408,21 @@ class AccountFlowTest {
     private static String randomPhone() {
         ThreadLocalRandom r = ThreadLocalRandom.current();
         return "+1479" + r.nextInt(2, 10) + String.format("%06d", r.nextInt(1_000_000));
+    }
+
+    @Test
+    void browsersMayCallOnlyFromListedWebsites() throws Exception {
+        // app.cors.allowed-origins lists the rider web app on http://localhost:8090
+        mvc.perform(options("/v1/auth/otp/send")
+                        .header("Origin", "http://localhost:8090")
+                        .header("Access-Control-Request-Method", "POST")
+                        .header("Access-Control-Request-Headers", "content-type,x-user-id,x-request-id"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:8090"));
+
+        mvc.perform(options("/v1/auth/otp/send")
+                        .header("Origin", "https://evil.example")
+                        .header("Access-Control-Request-Method", "POST"))
+                .andExpect(status().isForbidden());
     }
 }

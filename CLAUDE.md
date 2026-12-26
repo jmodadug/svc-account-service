@@ -41,6 +41,7 @@ cicd/scripts/run-unit-tests.sh                              # all tests (needs t
 - Lists that can grow take `?page=0&size=20` and return `PageResponse` (size defaults to `app.paging.default-size`, capped at `app.paging.max-size`). Small, bounded lists (a user's saved places, vehicles, documents) stay plain lists.
 - Calls to other services go through `integration/http/ServiceClientFactory` only (timeouts, X-Request-Id passed on, one log line per call, retries for GET only). One small client class per service in `integration/<service>/`. Never retry POST/PUT/PATCH/DELETE.
 - Schema changes: add `changes/NNN-description.sql` (formatted SQL, `--changeset rideapp:NNN-...` with `--rollback`) and include it in `db.changelog-master.xml`. Never edit a changeset that has already run.
+- Browsers may call the API only from the websites in `app.cors.allowed-origins` (`CorsConfig`, `CorsProperties`). Add a web app's address there; never allow `*`.
 - Errors: throw `ApiException`; `GlobalExceptionHandler` turns it into problem JSON.
 - Every endpoint gets `@Operation(summary = ...)`. Until auth is back, take the user id with `@RequestHeader(ApiPaths.USER_ID_HEADER) UUID userId`.
 - After adding or changing a dependency, run `./gradlew resolveAndLockAll --write-locks` and commit the changed `gradle.lockfile`s.

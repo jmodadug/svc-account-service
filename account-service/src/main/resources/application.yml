@@ -50,6 +50,9 @@ management:
 app:
   database:
     schema: accounts           # this service's own schema in the shared rideapp database
+  cors:
+    allowed-origins:           # websites that may call this service from a browser (web rider app, admin)
+      - http://localhost:8090  # rider app on the web (expo start --port 8090)
   paging:
     default-size: 20
     max-size: 100

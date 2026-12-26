@@ -3,7 +3,7 @@
 # e.g. SPRING_DATASOURCE_PASSWORD, SERVER_PORT, APP_OTP_PEPPER (that's how other environments set them).
 spring:
   application:
-    name: svc-account-service
+    name: account-service
   datasource:
     url: jdbc:postgresql://localhost:5432/rideapp
     username: jayakrishnamodadugu

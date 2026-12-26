@@ -1,4 +1,4 @@
-# svc-account-service
+# account-service
 
 Accounts: riders, drivers, admins and driver onboarding.
 
@@ -98,7 +98,7 @@ GitHub Actions (`.github/workflows/ci.yml`) calls the scripts in `cicd/scripts`,
 |---|---|
 | `artifact-set-version.sh` | Sets the build version: `0.1.<run number>` on main, `0.1.0-<sha>-SNAPSHOT` elsewhere |
 | `run-unit-tests.sh` | Runs all tests against Postgres |
-| `artifact-build.sh` | `./gradlew assemble` + `docker build` → `ghcr.io/jmodadug/svc-account-service:<version>` |
+| `artifact-build.sh` | `./gradlew assemble` + `docker build` → `ghcr.io/jmodadug/account-service:<version>` |
 | `artifact-push.sh` | Pushes the image (and `:latest` on main) to GitHub Container Registry |
 
 After changing dependencies, refresh the per-module `gradle.lockfile`s with `./gradlew resolveAndLockAll --write-locks` and commit them.

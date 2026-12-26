@@ -2,7 +2,7 @@
 FROM eclipse-temurin:21-jre
 
 # Links the image to this repo on GitHub, so CI's GITHUB_TOKEN may push it to ghcr.io
-LABEL org.opencontainers.image.source="https://github.com/jmodadug/svc-account-service"
+LABEL org.opencontainers.image.source="https://github.com/jmodadug/account-service"
 
 WORKDIR /app
 RUN useradd --system --uid 10001 app

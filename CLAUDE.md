@@ -3,7 +3,7 @@
 Guidance for Claude Code (and new developers) working in this repo.
 
 ## What this is
-`svc-account-service`: accounts for the ride-hailing platform (riders, drivers, admins, driver onboarding).
+`account-service`: accounts for the ride-hailing platform (riders, drivers, admins, driver onboarding).
 Phone OTP login. REST under `/v1`.
 
 **Auth is switched off for now.** Login returns the user; profile endpoints take the user id from the `X-User-Id` header. No JWTs, no Spring Security. It comes back later via the shared library lib-auth (repo jmodadug/lib-auth).

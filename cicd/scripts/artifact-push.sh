@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
-IMAGE="${IMAGE:-ghcr.io/jmodadug/svc-account-service}"
+IMAGE="${IMAGE:-ghcr.io/jmodadug/account-service}"
 VERSION=$(grep '^version=' gradle.properties | cut -d= -f2)
 REGISTRY="${IMAGE%%/*}"
 : "${REGISTRY_USER:?Set REGISTRY_USER}" "${REGISTRY_TOKEN:?Set REGISTRY_TOKEN}"

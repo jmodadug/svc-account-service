@@ -1,4 +1,4 @@
-rootProject.name = 'svc-account-service'
+rootProject.name = 'account-service'
 
 include 'account-service-contract'
 include 'account-service-db-scripts'

@@ -262,9 +262,19 @@ class AccountFlowTest {
         mvc.perform(post("/v1/admin/drivers/" + driverId + "/approve").header(USER_ID, adminId))
                 .andExpect(status().isConflict());
 
-        mvc.perform(get("/v1/admin/drivers").header(USER_ID, adminId))
+        // Paged list: page 0, at most `size` rows, totals included; size is capped at app.paging.max-size.
+        mvc.perform(get("/v1/admin/drivers?size=1").header(USER_ID, adminId))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[?(@.driverId == '" + driverId + "')].documentsWaitingForReview").value(5));
+                .andExpect(jsonPath("$.page").value(0))
+                .andExpect(jsonPath("$.size").value(1))
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].documentsWaitingForReview").exists())
+                .andExpect(jsonPath("$.totalElements").isNumber());
+        mvc.perform(get("/v1/admin/drivers?size=5000").header(USER_ID, adminId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.size").value(100));
+        mvc.perform(get("/v1/admin/drivers?page=-1").header(USER_ID, adminId))
+                .andExpect(status().isBadRequest());
 
         MvcResult detail = mvc.perform(get("/v1/admin/drivers/" + driverId).header(USER_ID, adminId))
                 .andExpect(status().isOk())

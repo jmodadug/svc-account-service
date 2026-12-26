@@ -8,10 +8,15 @@ spring:
     url: jdbc:postgresql://localhost:5432/rideapp
     username: jayakrishnamodadugu
     password: jayakrishnamodadugu
+    hikari:
+      schema: ${app.database.schema}   # every connection works in this service's schema
   jackson:
     default-property-inclusion: non_null   # leave empty fields out of JSON responses (e.g. gender, driver)
   jpa:
     open-in-view: false
+    properties:
+      hibernate:
+        default_schema: ${app.database.schema}
     hibernate:
       ddl-auto: validate   # Liquibase owns the schema; Hibernate only checks it matches
   servlet:
@@ -20,6 +25,7 @@ spring:
       max-request-size: 11MB                     # a little above app.documents.max-size (form fields)
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.xml   # from account-service-db-scripts
+    default-schema: ${app.database.schema}     # tables and Liquibase's history live in this service's schema
 
 server:
   port: 8081
@@ -42,6 +48,17 @@ management:
 
 # All business settings of this service live here (no hard-coded limits in the code).
 app:
+  database:
+    schema: accounts           # this service's own schema in the shared rideapp database
+  paging:
+    default-size: 20
+    max-size: 100
+  http-client:                 # calls to other RideApp services (ServiceClientFactory)
+    connect-timeout: 2s
+    read-timeout: 5s
+    retry:
+      max-attempts: 3          # GET calls only
+      backoff: 200ms           # doubles each retry
   otp:
     code-digits: 6
     ttl: 5m

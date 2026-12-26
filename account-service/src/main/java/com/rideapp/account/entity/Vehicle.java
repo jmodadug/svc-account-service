@@ -10,6 +10,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import lombok.*;
 
 import java.time.Instant;
@@ -23,6 +24,10 @@ import java.util.UUID;
 @AllArgsConstructor(access = AccessLevel.PRIVATE)    // used only by the builder
 @Table(name = "vehicles")
 public class Vehicle {
+
+    /** Optimistic locking: saving a stale copy of this row fails with 409 instead of overwriting. */
+    @Version
+    private Long version;
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
